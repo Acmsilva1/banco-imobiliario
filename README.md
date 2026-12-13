@@ -4,10 +4,10 @@ Jogo web. Estrutura por feature: `web/src/features/bank/`, `web/src/features/lob
 
 ## Versão e releases
 
-O projeto usa SemVer (`MAJOR.MINOR.PATCH`). A versão atual é **1.1.2** e fica sincronizada no `package.json` raiz, nos workspaces e no `package-lock.json`.
+O projeto usa SemVer (`MAJOR.MINOR.PATCH`). A versão atual é **1.1.3** e fica sincronizada no `package.json` raiz, nos workspaces e no `package-lock.json`.
 
-- Correção compatível: `npm run version:patch` (ex.: `1.1.2` → `1.1.3`).
-- Funcionalidade compatível: `npm run version:minor` (ex.: `1.1.3` → `1.2.0`).
+- Correção compatível: `npm run version:patch` (ex.: `1.1.3` → `1.1.4`).
+- Funcionalidade compatível: `npm run version:minor` (ex.: `1.1.4` → `1.2.0`).
 - Mudança incompatível: `npm run version:major` (ex.: `1.2.0` → `2.0.0`).
 - Depois do bump, confira os manifests e o lockfile, faça commit e push. O deploy da VPS acompanha a branch configurada para o app.
 

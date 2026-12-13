@@ -32,7 +32,8 @@
 
 .app-loading-splash__banner {
   object-fit: cover;
-  object-position: center 45%;
+  object-position: center center;
+  transform: scale(1.08);
 }
 
 .app-loading-splash__shade {
@@ -171,8 +172,9 @@
 
 @media (max-width: 640px) {
   .app-loading-splash__banner {
-    object-fit: contain;
-    object-position: center top;
+    object-fit: cover;
+    object-position: center 42%;
+    transform: scale(1.05);
   }
 
   .app-loading-splash__shade {
