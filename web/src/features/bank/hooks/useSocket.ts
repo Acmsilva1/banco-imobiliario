@@ -1,165 +1,106 @@
 import { useEffect, useState } from 'react';
-import { supabase } from '../../../shared/supabase';
-import { throwIfSupabaseError } from '../../../shared/supabase-safe';
-import type { GameState, TransferPayload } from '../bank.types';
+import { io, type Socket } from 'socket.io-client';
+import type { ActionConfirmation, AssetAction, GameState, TransferPayload } from '../bank.types';
 
-export const useSocket = (partidaId: string) => {
+export const useSocket = (roomId: string, sessionToken: string | null) => {
   const [gameState, setGameState] = useState<GameState>({ players: [], logs: [] });
   const [isConnected, setIsConnected] = useState(false);
+  const [isBanker, setIsBanker] = useState(false);
+  const [bankAvailable, setBankAvailable] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  const fetchState = async () => {
-    if (!partidaId) return;
-
-    try {
-      const { data: players, error: playersError } = await supabase
-        .from('jogadores')
-        .select('*')
-        .eq('partida_id', partidaId)
-        .order('nickname');
-      throwIfSupabaseError(playersError, 'Falha ao carregar jogadores');
-
-      const { data: logs, error: logsError } = await supabase
-        .from('transacoes')
-        .select('*')
-        .eq('partida_id', partidaId)
-        .order('criada_em', { ascending: false })
-        .limit(50);
-      throwIfSupabaseError(logsError, 'Falha ao carregar transações');
-
-      setGameState({
-        players: players || [],
-        logs: logs || []
-      });
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Falha na sincronização inicial');
-    }
-  };
+  const [socket, setSocket] = useState<Socket | null>(null);
+  const [actionConfirmation, setActionConfirmation] = useState<ActionConfirmation | null>(null);
 
   useEffect(() => {
-    if (!partidaId) {
+    if (!actionConfirmation) return;
+    const timeout = window.setTimeout(() => setActionConfirmation(null), 2600);
+    return () => window.clearTimeout(timeout);
+  }, [actionConfirmation]);
+
+  useEffect(() => {
+    if (!roomId || !sessionToken) {
       setIsConnected(false);
+      setIsBanker(false);
+      setBankAvailable(false);
+      setGameState({ players: [], logs: [] });
       return;
     }
-
-    fetchState();
-    setIsConnected(true);
-
-    const subscription = supabase
-      .channel(`game_${partidaId}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'jogadores', filter: `partida_id=eq.${partidaId}` }, (payload) => {
-        const row = (payload.eventType === 'DELETE' ? payload.old : payload.new) as { id?: string; partida_id?: string; nickname?: string } | null;
-        if (!row || row.partida_id !== partidaId || !row.id) return;
-
-        setGameState((prev) => {
-          if (payload.eventType === 'DELETE') {
-            return {
-              ...prev,
-              players: prev.players.filter((player) => player.id !== row.id)
-            };
-          }
-
-          const nextPlayer = payload.new as GameState['players'][number];
-          const exists = prev.players.some((player) => player.id === nextPlayer.id);
-          const players = exists
-            ? prev.players.map((player) => (player.id === nextPlayer.id ? nextPlayer : player))
-            : [...prev.players, nextPlayer];
-
-          return {
-            ...prev,
-            players: players.sort((a, b) => a.nickname.localeCompare(b.nickname))
-          };
-        });
-      })
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'transacoes', filter: `partida_id=eq.${partidaId}` }, (payload) => {
-        const row = (payload.eventType === 'DELETE' ? payload.old : payload.new) as { id?: string; partida_id?: string; criada_em?: string } | null;
-        if (!row || row.partida_id !== partidaId || !row.id) return;
-
-        setGameState((prev) => {
-          if (payload.eventType === 'DELETE') {
-            return {
-              ...prev,
-              logs: prev.logs.filter((log) => log.id !== row.id)
-            };
-          }
-
-          const nextLog = payload.new as GameState['logs'][number];
-          const withoutLog = prev.logs.filter((log) => log.id !== nextLog.id);
-          const logs = [nextLog, ...withoutLog]
-            .sort((a, b) => new Date(b.criada_em).getTime() - new Date(a.criada_em).getTime())
-            .slice(0, 50);
-
-          return {
-            ...prev,
-            logs
-          };
-        });
-      })
-      .subscribe((status) => {
-        if (status === 'SUBSCRIBED') setIsConnected(true);
-        if (status === 'CLOSED' || status === 'CHANNEL_ERROR') setIsConnected(false);
+    const client = io({ transports: ['websocket', 'polling'] });
+    setSocket(client);
+    client.on('connect', () => {
+      setIsConnected(true);
+      client.emit('join_room', { roomId, sessionToken }, (result: { error?: string } = {}) => {
+        if (result.error) setError(result.error);
       });
-
-    return () => {
-      supabase.removeChannel(subscription);
+    });
+    client.on('disconnect', () => setIsConnected(false));
+    client.on('connect_error', () => setIsConnected(false));
+    client.on('bank_role', (state: { isBanker: boolean }) => setIsBanker(state.isBanker));
+    client.on('bank_available', (state: { available: boolean }) => setBankAvailable(state.available));
+    client.on('sync_state', (state: GameState) => { setGameState(state); setError(null); });
+    client.on('error_message', (message: string) => setError(message));
+    client.on('room_ended', () => {
+      window.localStorage.removeItem(`banco-imobiliario:room-session:${roomId}`);
+      setActionConfirmation(null);
+      setError('A partida foi encerrada.');
       setIsConnected(false);
-    };
-  }, [partidaId]);
+    });
+    return () => { client.disconnect(); setSocket(null); setIsConnected(false); };
+  }, [roomId, sessionToken]);
 
-  const transfer = async (payload: TransferPayload) => {
-    // Atualização Otimista (Instantânea na UI)
-    const originalState = { ...gameState };
-    setGameState(prev => ({
-      ...prev,
-      players: prev.players.map(p => {
-        if (p.id === payload.fromId) return { ...p, saldo: p.saldo - payload.amount };
-        if (p.id === payload.toId) return { ...p, saldo: p.saldo + payload.amount };
-        return p;
-      })
-    }));
-
-    try {
-      const { error } = await supabase.rpc('transferir_saldo', {
-        from_player_id: payload.fromId,
-        to_player_id: payload.toId,
-        amount_val: payload.amount,
-        room_id: payload.partidaId
+  const claimBank = () => socket?.emit('claim_bank', (result: { error?: string } = {}) => {
+    if (result.error) setError(result.error);
+  });
+  const releaseBank = () => socket?.emit('release_bank', (result: { error?: string } = {}) => {
+    if (result.error) setError(result.error);
+  });
+  const transfer = (payload: TransferPayload) => {
+    if (!socket?.connected) { setError('Sem conexão com a partida'); return; }
+    socket.emit('exec_transfer', { fromId: payload.fromId, toId: payload.toId, amount: payload.amount }, (result: { error?: string } = {}) => {
+      if (result.error) setError(result.error);
+      else {
+        const from = gameState.players.find((player) => player.id === payload.fromId)?.nickname || 'Empresário de origem';
+        const to = gameState.players.find((player) => player.id === payload.toId)?.nickname || 'empresário de destino';
+        setActionConfirmation({
+          id: window.crypto.randomUUID(),
+          kind: 'transfer',
+          message: `${from} transferiu para ${to}`,
+          amount: payload.amount
+        });
+      }
+    });
+  };
+  const adjustBalance = (playerId: string, amount: number, label: string) => {
+    if (!socket?.connected) { setError('Sem conexão com a partida'); return; }
+    socket.emit('adjust_balance', { playerId, amount, label }, (result: { error?: string } = {}) => {
+      if (result.error) setError(result.error);
+      else {
+        const playerName = gameState.players.find((player) => player.id === playerId)?.nickname || 'Empresário';
+        const action = amount > 0 ? 'recebeu do banco' : 'pagou ao banco';
+        setActionConfirmation({
+          id: window.crypto.randomUUID(),
+          kind: amount > 0 ? 'receipt' : 'payment',
+          message: `${playerName} ${action} · ${label}`,
+          amount: Math.abs(amount)
+        });
+      }
+    });
+  };
+  const adjustAssets = (playerId: string, action: AssetAction, quantity: number, amount: number) => {
+    if (!socket?.connected) { setError('Sem conexão com a partida'); return; }
+    socket.emit('adjust_assets', { playerId, action, quantity, amount }, (result: { error?: string } = {}) => {
+      if (result.error) { setError(result.error); return; }
+      const playerName = gameState.players.find((player) => player.id === playerId)?.nickname || 'Empresário';
+      const asset = action.endsWith('HOUSE')
+        ? (quantity === 1 ? 'casa' : 'casas')
+        : (quantity === 1 ? 'propriedade' : 'propriedades');
+      setActionConfirmation({
+        id: window.crypto.randomUUID(),
+        kind: amount < 0 ? 'payment' : 'receipt',
+        message: `${action.startsWith('BUY_') ? 'Compra' : 'Venda'} de ${quantity} ${asset} · ${playerName}`,
+        amount: Math.abs(amount)
       });
-
-      throwIfSupabaseError(error, 'Falha ao transferir saldo');
-    } catch (err) {
-      setGameState(originalState); // Rollback se der erro
-      setError(err instanceof Error ? err.message : 'Falha ao transferir saldo');
-      setTimeout(() => setError(null), 3000);
-    }
+    });
   };
-
-  const adjustBalance = async (playerId: string, amount: number, label: string) => {
-    try {
-      const { data: player, error: playerError } = await supabase
-        .from('jogadores')
-        .select('saldo, nickname')
-        .eq('id', playerId)
-        .single();
-      throwIfSupabaseError(playerError, 'Falha ao carregar jogador');
-      if (!player) throw new Error('Jogador não encontrado');
-
-      const { error: updateError } = await supabase
-        .from('jogadores')
-        .update({ saldo: player.saldo + amount })
-        .eq('id', playerId);
-      throwIfSupabaseError(updateError, 'Falha ao atualizar saldo');
-
-      const mensagem = `${label}: ${player.nickname} (${amount > 0 ? '+' : ''}${amount.toLocaleString()})`;
-      const { error: logError } = await supabase
-        .from('transacoes')
-        .insert({ partida_id: partidaId, mensagem });
-      throwIfSupabaseError(logError, 'Falha ao registrar transação');
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Falha ao ajustar saldo');
-      setTimeout(() => setError(null), 3000);
-    }
-  };
-
-  return { gameState, isConnected, error, transfer, adjustBalance, fetchState };
+  return { gameState, isConnected, isBanker, bankAvailable, error, actionConfirmation, transfer, adjustBalance, adjustAssets, claimBank, releaseBank };
 };

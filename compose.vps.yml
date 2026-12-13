@@ -1,34 +1,39 @@
 services:
-  web:
-    image: banco-imobiliario-web:${GIT_COMMIT:-local}
-    container_name: banco-imobiliario-web
+  app:
+    image: banco-imobiliario-app:${GIT_COMMIT:-local}
+    container_name: banco-imobiliario-app
     build:
       context: .
-      dockerfile: infra/Dockerfile.web
-      args:
-        VITE_SUPABASE_URL: ${SUPABASE_URL:?Configure SUPABASE_URL no arquivo externo}
-        VITE_SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY:?Configure SUPABASE_ANON_KEY no arquivo externo}
+      dockerfile: infra/Dockerfile.app
     restart: unless-stopped
     read_only: true
-    cap_drop:
-      - ALL
-    security_opt:
-      - no-new-privileges:true
-    pids_limit: 32
-    mem_limit: 96m
-    cpus: 0.30
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 64
+    mem_limit: 192m
+    cpus: 0.45
     tmpfs:
       - /tmp:size=16m,noexec,nosuid
     ports:
-      - "127.0.0.1:5212:8080"
+      - "127.0.0.1:5212:3000"
+    volumes:
+      - banco-imobiliario-data:/data
+    environment:
+      PORT: 3000
+      DATA_DIR: /data
+      NODE_ENV: production
+      LOG_LEVEL: warn
     healthcheck:
-      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/healthz"]
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       interval: 30s
-      timeout: 3s
+      timeout: 4s
       retries: 3
-      start_period: 5s
+      start_period: 10s
     logging:
       driver: json-file
       options:
-        max-size: 10m
-        max-file: "3"
+        max-size: 5m
+        max-file: "2"
+volumes:
+  banco-imobiliario-data:
+    name: banco-imobiliario-data

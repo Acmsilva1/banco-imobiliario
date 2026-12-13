@@ -4,8 +4,8 @@ export interface Player {
   nickname: string;
   avatar: string;
   saldo: number;
-  token_acesso: string;
   is_admin: boolean;
+  perfil_base_id?: string;
 }
 
 export interface GameState {
@@ -20,9 +20,18 @@ export interface TransferPayload {
   partidaId: string;
 }
 
+export type AssetAction = 'BUY_HOUSE' | 'SELL_HOUSE' | 'BUY_PROPERTY' | 'SELL_PROPERTY';
+
 export interface TransactionLog {
   id: string;
   partida_id: string;
   mensagem: string;
   criada_em: string;
+}
+
+export interface ActionConfirmation {
+  id: string;
+  kind: 'payment' | 'receipt' | 'transfer';
+  message: string;
+  amount: number;
 }

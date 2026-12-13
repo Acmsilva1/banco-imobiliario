@@ -1,5 +1,6 @@
 {
   "name": "banco-imobiliario-monorepo",
+  "version": "1.0.0",
   "private": true,
   "workspaces": [
     "api",
@@ -9,7 +10,10 @@
     "build:api": "npm run build -w api",
     "build:web": "npm run build -w web",
     "build": "npm run build:api && npm run build:web",
-    "doctor": "node -e \"const { execSync } = require('node:child_process'); const checks=[['node -v','Node'],['npm -v','NPM'],['npm ls --workspaces --depth=0','Workspaces']]; for (const [cmd,label] of checks) { console.log(`\\n## ${label}`); execSync(cmd,{stdio:'inherit'}); }\""
+    "doctor": "node -e \"const { execSync } = require('node:child_process'); const checks=[['node -v','Node'],['npm -v','NPM'],['npm ls --workspaces --depth=0','Workspaces']]; for (const [cmd,label] of checks) { console.log(`\\n## ${label}`); execSync(cmd,{stdio:'inherit'}); }\"",
+    "version:patch": "npm version patch --no-git-tag-version --workspaces --include-workspace-root",
+    "version:minor": "npm version minor --no-git-tag-version --workspaces --include-workspace-root",
+    "version:major": "npm version major --no-git-tag-version --workspaces --include-workspace-root"
   },
   "devDependencies": {
     "typescript": "^5.3.3"

@@ -1,0 +1,5 @@
+Estado global da partida: o servidor mantém empresários, saldos e movimentações da sala no volume local. Socket.IO transmite cada atualização para todos os dispositivos conectados.
+
+O controle temporário do banco pertence a uma sessão de conexão identificada por token persistido no dispositivo. Apenas a sessão que controla o banco pode registrar transações.
+
+Ao encerrar uma partida, o servidor remove os dados e logs daquela sala. Os perfis salvos ficam no volume para partidas futuras. Os arquivos do volume não são versionados no Git.

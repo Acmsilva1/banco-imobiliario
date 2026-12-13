@@ -46,13 +46,9 @@ function MobileRoomSlide({
             Online
           </span>
         </div>
-        <div className="grid grid-cols-2 gap-2 text-xs sm:text-sm">
-          <div className="min-w-0">
-            <p className="text-[8px] font-black uppercase text-slate-500 sm:text-[9px]">Líder</p>
-            <p className="truncate font-medium text-slate-200">{room.lider_nickname?.trim() || '—'}</p>
-          </div>
+        <div className="grid grid-cols-1 gap-2 text-xs sm:text-sm">
           <div>
-            <p className="text-[8px] font-black uppercase text-slate-500 sm:text-[9px]">Jogadores</p>
+            <p className="text-[8px] font-black uppercase text-slate-500 sm:text-[9px]">Empresários na partida</p>
             <p className="font-mono text-sm text-amber-200/90 tabular-nums sm:text-base">{room.players_count || 0}/6</p>
           </div>
         </div>
@@ -148,7 +144,7 @@ export const ServerSelection = ({ rooms, onCreateRoom, onJoinRoom, onDeleteRoom,
             className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.06] px-3 py-2 text-[10px] font-black uppercase tracking-widest text-blue-100 shadow-md backdrop-blur-sm transition-all hover:border-amber-400/35 hover:bg-white/12 hover:text-white sm:rounded-2xl sm:px-4 sm:py-2.5 sm:text-xs md:px-4 md:py-2"
           >
             <Users className="h-4 w-4 md:h-3.5 md:w-3.5" />
-            Criar ou modificar perfis
+            Criar ou editar empresários
           </button>
         </div>
       </motion.div>
@@ -207,9 +203,8 @@ export const ServerSelection = ({ rooms, onCreateRoom, onJoinRoom, onDeleteRoom,
 
         {/* Cabeçalho de colunas — desktop */}
         <div className="hidden border-b border-white/5 bg-slate-950/40 px-4 py-2 text-[9px] font-black uppercase tracking-wider text-slate-500 md:grid md:grid-cols-12 md:gap-x-3 md:gap-y-0 md:px-4 lg:px-5">
-          <div className="col-span-4">Sala</div>
-          <div className="col-span-2 min-w-0 truncate lg:col-span-2">Líder (empresário)</div>
-          <div className="col-span-2 text-center">Jogadores</div>
+          <div className="col-span-6">Sala</div>
+          <div className="col-span-2 text-center">Empresários</div>
           <div className="col-span-2 text-center">Estado</div>
           <div className="col-span-2 text-right">Ação</div>
         </div>
@@ -266,7 +261,7 @@ export const ServerSelection = ({ rooms, onCreateRoom, onJoinRoom, onDeleteRoom,
               >
                 {/* Desktop: linha tipo MMO */}
                 <div className="hidden items-center gap-x-3 gap-y-1 px-4 py-2.5 md:grid md:grid-cols-12 lg:px-5 lg:py-3">
-                  <div className="col-span-4 min-w-0">
+                  <div className="col-span-6 min-w-0">
                     <p className="truncate text-sm font-black text-white drop-shadow-md group-hover/row:text-blue-100 lg:text-base">
                       {room.nome || `Sala #${room.id.slice(0, 4)}`}
                     </p>
@@ -275,9 +270,6 @@ export const ServerSelection = ({ rooms, onCreateRoom, onJoinRoom, onDeleteRoom,
                       <span className="mx-1.5 text-slate-600">·</span>
                       <span className="font-mono text-slate-400">{room.codigo_sala}</span>
                     </p>
-                  </div>
-                  <div className="col-span-2 min-w-0">
-                    <p className="truncate text-xs font-medium text-slate-200 lg:text-sm">{room.lider_nickname?.trim() || '—'}</p>
                   </div>
                   <div className="col-span-2 flex justify-center">
                     <span className="inline-block rounded border border-amber-800/50 bg-black/35 px-2 py-0.5 font-mono text-xs tabular-nums text-amber-200 lg:px-3 lg:py-1 lg:text-sm">

@@ -43,7 +43,7 @@ export const PlayerSetup = ({ baseProfiles, onComplete, onBack }: PlayerSetupPro
           <h2 className="mb-1.5 text-2xl font-black uppercase tracking-tighter text-white sm:mb-2 sm:text-3xl">
             Quem esta <span className="text-blue-500">Jogando?</span>
           </h2>
-          <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500 sm:text-xs">Selecione um perfil já cadastrado</p>
+          <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500 sm:text-xs">Selecione um empresário já cadastrado</p>
         </div>
 
         <div className="space-y-6 sm:space-y-8">
@@ -64,9 +64,9 @@ export const PlayerSetup = ({ baseProfiles, onComplete, onBack }: PlayerSetupPro
             </div>
           ) : (
             <div className="rounded-2xl border border-dashed border-slate-700 bg-slate-950/40 py-6 text-center sm:py-8">
-              <p className="mb-2 text-sm font-bold text-slate-400">Nenhum perfil cadastrado.</p>
+              <p className="mb-2 text-sm font-bold text-slate-400">Nenhum empresário cadastrado.</p>
               <p className="text-[10px] uppercase tracking-widest text-slate-600 sm:text-xs">
-                Volte ao lobby e use "Criar ou modificar perfis".
+                Volte ao lobby e use "Criar ou editar empresários".
               </p>
             </div>
           )}
