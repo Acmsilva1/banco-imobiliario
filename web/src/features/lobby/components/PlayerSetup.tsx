@@ -1,5 +1,6 @@
 ﻿import { motion } from 'framer-motion';
 import { ArrowLeft } from 'lucide-react';
+import { BusinessAvatar } from '../../../shared/BusinessAvatar';
 import type { BaseProfile } from '../lobby.types';
 
 interface PlayerSetupProps {
@@ -7,22 +8,6 @@ interface PlayerSetupProps {
   onComplete: (nickname: string, avatarId: string) => void;
   onBack: () => void;
 }
-
-const getAvatarEmoji = (avatarId: string) => {
-  const avatars: Record<string, string> = {
-    '1': '🦊',
-    '2': '🦁',
-    '3': '🤖',
-    '4': '🐼',
-    '5': '🐙',
-    '6': '🐯',
-    '7': '🧙',
-    '8': '👩‍🚀',
-    '9': '🧑‍💼',
-    '10': '🕵️'
-  };
-  return avatars[avatarId] || '👤';
-};
 
 export const PlayerSetup = ({ baseProfiles, onComplete, onBack }: PlayerSetupProps) => {
   return (
@@ -57,7 +42,9 @@ export const PlayerSetup = ({ baseProfiles, onComplete, onBack }: PlayerSetupPro
                   onClick={() => onComplete(profile.nickname, profile.avatar)}
                   className="flex flex-col items-center gap-2 rounded-2xl border border-slate-800 bg-slate-950 p-3 transition-all hover:bg-blue-600/10 sm:gap-3 sm:rounded-3xl sm:p-5"
                 >
-                  <span className="text-3xl avatar-emoji sm:text-4xl">{getAvatarEmoji(profile.avatar)}</span>
+                  <span className="flex h-12 w-12 items-center justify-center rounded-xl border border-slate-700 bg-slate-900 sm:h-14 sm:w-14">
+                    <BusinessAvatar avatarId={profile.avatar} className="h-6 w-6 sm:h-7 sm:w-7" />
+                  </span>
                   <span className="max-w-full truncate text-center text-[10px] font-black uppercase tracking-wider text-slate-100 sm:text-xs sm:tracking-widest">{profile.nickname}</span>
                 </motion.button>
               ))}

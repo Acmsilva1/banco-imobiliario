@@ -4,6 +4,7 @@ import { ServerSelection } from './features/lobby/components/ServerSelection';
 import { useSocket } from './features/bank/hooks/useSocket';
 import { ActionCelebration } from './features/bank/ActionCelebration';
 import { useLobbyData } from './features/lobby/hooks/useLobbyData';
+import { BusinessAvatar } from './shared/BusinessAvatar';
 import type { AssetAction } from './features/bank/bank.types';
 import { Wallet, ArrowRightLeft, History, AlertCircle, X, Trash2, Plus, Minus, Banknote, ShieldAlert, Receipt, RotateCcw, Home, Building2, ChevronDown } from 'lucide-react';
 
@@ -56,7 +57,6 @@ export default function App() {
   // Empresários salvos da família
   const [isFamilyModalOpen, setIsFamilyModalOpen] = useState(false);
   const [newProfileName, setNewProfileName] = useState('');
-  const [selectedAvatar, setSelectedAvatar] = useState('1');
 
   const {
     rooms,
@@ -106,7 +106,7 @@ export default function App() {
   const handleAddProfile = async () => {
     if (!newProfileName.trim()) return;
     try {
-      await createBaseProfile(newProfileName, selectedAvatar);
+      await createBaseProfile(newProfileName);
       setNewProfileName('');
       setIsFamilyModalOpen(false);
     } catch (err) {
@@ -169,23 +169,6 @@ export default function App() {
       setSelectedBankPlayerId(gameState.players[0]?.id ?? null);
     }
   }, [gameState.players, selectedBankPlayerId]);
-
-  // Mapeamento de avatares para emoji
-  const getAvatarEmoji = (id: string) => {
-    const avatars: Record<string, string> = {
-      '1': '🦊',
-      '2': '🦁',
-      '3': '🤖',
-      '4': '🐼',
-      '5': '🐙',
-      '6': '🐯',
-      '7': '🧙',
-      '8': '👩‍🚀',
-      '9': '🧑‍💼',
-      '10': '🕵️'
-    };
-    return avatars[id] || '👤';
-  };
 
   const handleTransfer = (amount: number) => {
     if (!isBanker || !selectedSenderId || !selectedRecipientId || !selectedRoomId) return;
@@ -381,7 +364,7 @@ export default function App() {
                       <div key={p.id} className="bento-card group flex min-w-0 items-center justify-between gap-1 border-slate-800/50 bg-slate-900/40 p-2 transition-all hover:border-blue-500/30 sm:p-3">
                         <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
                           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-700 bg-slate-950 text-base sm:h-9 sm:w-9 sm:text-lg">
-                            <span className="avatar-emoji">{getAvatarEmoji(p.avatar)}</span>
+                            <BusinessAvatar avatarId={p.avatar} className="h-5 w-5 sm:h-5 sm:w-5" />
                           </div>
                           <div className="min-w-0">
                             <p className="mb-0.5 truncate text-[8px] font-black uppercase tracking-wide text-slate-500 sm:text-[9px]">
@@ -610,7 +593,7 @@ export default function App() {
               <div className="max-h-[55vh] space-y-2 overflow-y-auto">
                 {baseProfiles.filter((profile) => !gameState.players.some((player) => player.perfil_base_id === profile.id)).map((profile) => (
                   <button key={profile.id} onClick={() => void handleAddPlayer(profile.id)} disabled={gameState.players.length >= 6} className="flex w-full items-center justify-between rounded-xl border border-slate-700 bg-slate-950 p-4 text-left hover:border-emerald-500/60 disabled:opacity-40">
-                    <span className="font-bold text-white">{getAvatarEmoji(profile.avatar)} {profile.nickname}</span><span className="text-xs font-black text-emerald-300">+ R$ 25.000</span>
+                    <span className="flex min-w-0 items-center gap-2 font-bold text-white"><BusinessAvatar avatarId={profile.avatar} className="h-4 w-4 shrink-0" /><span className="truncate">{profile.nickname}</span></span><span className="text-xs font-black text-emerald-300">+ R$ 25.000</span>
                   </button>
                 ))}
                 {baseProfiles.filter((profile) => !gameState.players.some((player) => player.perfil_base_id === profile.id)).length === 0 && <p className="p-5 text-center text-sm text-slate-400">Todos os empresários salvos já estão nesta partida.</p>}
@@ -780,20 +763,11 @@ export default function App() {
                       className="w-full bg-slate-900 border-2 border-slate-800 p-3 rounded-xl text-white outline-none focus:border-blue-600 transition-all"
                     />
                   </div>
-                  <div>
-                    <label className="block text-[10px] text-slate-600 font-bold uppercase mb-2">Avatar / Emoji</label>
-                    <div className="grid min-w-0 grid-cols-5 gap-1.5 sm:gap-2">
-                      {['1','2','3','4','5','6','7','8','9','10'].map(id => (
-                        <button
-                          key={id}
-                          type="button"
-                          onClick={() => setSelectedAvatar(id)}
-                          className={`rounded-lg border-2 p-1.5 text-lg transition-all sm:p-2 sm:text-xl ${selectedAvatar === id ? 'border-blue-600 bg-blue-600/20' : 'border-slate-800 bg-slate-900'}`}
-                        >
-                          <span className="avatar-emoji">{getAvatarEmoji(id)}</span>
-                        </button>
-                      ))}
-                    </div>
+                  <div className="flex items-center gap-3 rounded-xl border border-slate-800 bg-slate-900/70 p-3">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-blue-500/20 bg-blue-500/10">
+                      <BusinessAvatar avatarId="briefcase" className="h-5 w-5" />
+                    </span>
+                    <span className="text-xs leading-relaxed text-slate-400">Um ícone profissional de negócios será escolhido automaticamente para cada empresário.</span>
                   </div>
                   <button
                     onClick={handleAddProfile}
@@ -809,7 +783,7 @@ export default function App() {
                   {baseProfiles.map(profile => (
                     <div key={profile.id} className="group flex min-w-0 items-center justify-between gap-2 rounded-2xl border border-slate-800 bg-slate-900/50 p-3 transition-all hover:border-blue-500/30 sm:p-4">
                       <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
-                        <span className="shrink-0 text-xl avatar-emoji sm:text-2xl">{getAvatarEmoji(profile.avatar)}</span>
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-700 bg-slate-950"><BusinessAvatar avatarId={profile.avatar} className="h-5 w-5 sm:h-6 sm:w-6" /></span>
                         <span className="min-w-0 truncate font-bold text-slate-200">{profile.nickname}</span>
                       </div>
                       <button

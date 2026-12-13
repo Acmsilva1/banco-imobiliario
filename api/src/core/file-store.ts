@@ -1,6 +1,7 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import { mkdir, readFile, readdir, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { isBusinessAvatar, pickBusinessAvatar } from './business-avatars.js';
 import { computeAdjustedBalance, computeTransferBalances } from '../features/bank/bank.rules.js';
 import type { AdjustmentPayload, AssetAdjustmentPayload, Player, Room, Transaction, TransferPayload } from '../features/bank/bank.types.js';
 
@@ -44,6 +45,7 @@ export class FileStore {
         .filter((entry) => entry.isDirectory() && entry.name.startsWith('.deleting-'))
         .map((entry) => rm(join(this.matchesDirectory, entry.name), { recursive: true, force: true }))
     );
+    await this.migrateBusinessAvatars();
   }
 
   async listProfiles(): Promise<BaseProfile[]> {
@@ -51,16 +53,15 @@ export class FileStore {
     return profiles.sort((left, right) => left.nickname.localeCompare(right.nickname));
   }
 
-  async createProfile(nickname: string, avatar: string): Promise<BaseProfile> {
+  async createProfile(nickname: string, _legacyAvatar?: string): Promise<BaseProfile> {
     const cleanName = nickname.trim();
-    const cleanAvatar = avatar.trim();
     if (!cleanName) throw new StoreError('Informe o nome do empresário', 400);
     return this.serial('profiles', async () => {
       const profiles = await this.readJson<BaseProfile[]>(this.profilesFile);
       if (profiles.some((profile) => profile.nickname.toLocaleLowerCase() === cleanName.toLocaleLowerCase())) {
         throw new StoreError('Já existe um empresário com esse nome', 409);
       }
-      const profile = { id: randomUUID(), nickname: cleanName, avatar: cleanAvatar || '1' };
+      const profile = { id: randomUUID(), nickname: cleanName, avatar: pickBusinessAvatar() };
       profiles.push(profile);
       await this.writeJson(this.profilesFile, profiles);
       return profile;
@@ -308,6 +309,40 @@ export class FileStore {
       code = randomBytes(5).toString('hex').slice(0, 7).toUpperCase();
     } while (codes.has(code));
     return code;
+  }
+
+  private async migrateBusinessAvatars(): Promise<void> {
+    const profiles = await this.readJson<BaseProfile[]>(this.profilesFile);
+    const avatarByProfileId = new Map<string, string>();
+    let profilesChanged = false;
+
+    for (const profile of profiles) {
+      if (typeof profile.avatar !== 'string' || !isBusinessAvatar(profile.avatar)) {
+        profile.avatar = pickBusinessAvatar();
+        profilesChanged = true;
+      }
+      avatarByProfileId.set(profile.id, profile.avatar);
+    }
+
+    if (profilesChanged) await this.writeJson(this.profilesFile, profiles);
+
+    const entries = await readdir(this.matchesDirectory, { withFileTypes: true });
+    for (const entry of entries) {
+      if (!entry.isDirectory() || entry.name.startsWith('.deleting-')) continue;
+      const state = await this.readState(entry.name);
+      let stateChanged = false;
+
+      for (const player of state.players) {
+        const profileAvatar = player.perfil_base_id ? avatarByProfileId.get(player.perfil_base_id) : undefined;
+        const nextAvatar = profileAvatar ?? (isBusinessAvatar(player.avatar) ? player.avatar : pickBusinessAvatar());
+        if (player.avatar !== nextAvatar) {
+          player.avatar = nextAvatar;
+          stateChanged = true;
+        }
+      }
+
+      if (stateChanged) await this.writeJson(this.stateFile(entry.name), state);
+    }
   }
 
   private roomDirectory(roomId: string): string {

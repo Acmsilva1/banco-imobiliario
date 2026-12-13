@@ -25,12 +25,6 @@
     scroll-snap-stop: always;
   }
 
-  .avatar-emoji {
-    display: inline-block;
-    animation: avatar-float 2.2s ease-in-out infinite;
-    will-change: transform;
-  }
-
   .balance-amount {
     position: relative;
     display: inline-block;
@@ -195,15 +189,6 @@
   }
 }
 
-@keyframes avatar-float {
-  0%, 100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-3px);
-  }
-}
-
 @keyframes balance-shimmer {
   0% {
     transform: translateX(-140%);
@@ -325,7 +310,6 @@
 @media (prefers-reduced-motion: reduce) {
   .floating-note,
   .moving-coin,
-  .avatar-emoji,
   .balance-shimmer,
   .money-note-a,
   .money-note-b,

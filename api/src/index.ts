@@ -36,7 +36,7 @@ const broadcastBankState = async (roomId: string) => {
 app.get('/healthz', async () => ({ status: 'ok' }));
 app.get('/api/profiles', async () => store.listProfiles());
 app.post('/api/profiles', async (request, reply) => {
-  try { const b = bodyObject(request.body); return reply.code(201).send(await store.createProfile(String(b.nickname || ''), String(b.avatar || '1'))); }
+  try { const b = bodyObject(request.body); return reply.code(201).send(await store.createProfile(String(b.nickname || ''))); }
   catch (error) { return sendError(reply, error); }
 });
 app.delete<{ Params: { id: string } }>('/api/profiles/:id', async (request, reply) => {

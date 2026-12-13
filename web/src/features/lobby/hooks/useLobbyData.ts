@@ -31,8 +31,8 @@ export const useLobbyData = () => {
     await request('/api/rooms', { method: 'POST', body: JSON.stringify({ name }) }); await fetchRooms();
   };
   const deleteRoom = async (roomId: string) => { await request(`/api/rooms/${roomId}`, { method: 'DELETE' }); await fetchRooms(); };
-  const createBaseProfile = async (nickname: string, avatar: string) => {
-    await request('/api/profiles', { method: 'POST', body: JSON.stringify({ nickname, avatar }) }); await fetchBaseProfiles();
+  const createBaseProfile = async (nickname: string) => {
+    await request('/api/profiles', { method: 'POST', body: JSON.stringify({ nickname }) }); await fetchBaseProfiles();
   };
   const deleteBaseProfile = async (profileId: string) => { await request(`/api/profiles/${profileId}`, { method: 'DELETE' }); await fetchBaseProfiles(); };
   return { rooms, baseProfiles, error, fetchRooms, fetchBaseProfiles, createRoom, deleteRoom, createBaseProfile, deleteBaseProfile };
