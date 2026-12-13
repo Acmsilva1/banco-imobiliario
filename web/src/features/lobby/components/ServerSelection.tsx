@@ -2,6 +2,8 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { Users, Plus, Globe, Zap, Trash2 } from 'lucide-react';
 import type { Room } from '../lobby.types';
 
+const appVersion = import.meta.env.VITE_APP_VERSION || 'dev';
+
 const glassPanel =
   'rounded-2xl border border-amber-900/30 bg-slate-950/[0.18] shadow-[0_0_40px_rgba(0,0,0,0.35)] backdrop-blur-md backdrop-saturate-125 ring-1 ring-amber-950/20';
 
@@ -49,7 +51,7 @@ function MobileRoomSlide({
         <div className="grid grid-cols-1 gap-2 text-xs sm:text-sm">
           <div>
             <p className="text-[8px] font-black uppercase text-slate-500 sm:text-[9px]">Empresários na partida</p>
-            <p className="font-mono text-sm text-amber-200/90 tabular-nums sm:text-base">{room.players_count || 0}/6</p>
+            <p className="font-mono text-sm text-amber-200/90 tabular-nums sm:text-base">{room.players_count || 0}/8</p>
           </div>
         </div>
         <div className="flex gap-2">
@@ -273,7 +275,7 @@ export const ServerSelection = ({ rooms, onCreateRoom, onJoinRoom, onDeleteRoom,
                   </div>
                   <div className="col-span-2 flex justify-center">
                     <span className="inline-block rounded border border-amber-800/50 bg-black/35 px-2 py-0.5 font-mono text-xs tabular-nums text-amber-200 lg:px-3 lg:py-1 lg:text-sm">
-                      {room.players_count || 0}/6
+                      {room.players_count || 0}/8
                     </span>
                   </div>
                   <div className="col-span-2 flex min-w-0 justify-center px-1">
@@ -307,7 +309,7 @@ export const ServerSelection = ({ rooms, onCreateRoom, onJoinRoom, onDeleteRoom,
         )}
 
         <div className="border-t border-white/5 bg-black/20 px-4 py-1.5 text-center text-[9px] text-slate-500 md:text-left md:px-4 lg:px-5 lg:text-[10px]">
-          Partidas em lobby · máximo 6 empresários por sala
+          Partidas em lobby · máximo 8 empresários por sala · v{appVersion}
         </div>
       </motion.div>
       </div>

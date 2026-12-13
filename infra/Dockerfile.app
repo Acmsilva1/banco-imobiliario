@@ -1,6 +1,7 @@
 FROM node:24-alpine AS build
 WORKDIR /app
 ENV NODE_OPTIONS=--max-old-space-size=384
+ARG GIT_COMMIT=local
 COPY package.json package-lock.json ./
 COPY api/package.json ./api/package.json
 COPY web/package.json ./web/package.json

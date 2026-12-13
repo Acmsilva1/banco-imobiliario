@@ -11,6 +11,7 @@ export const useLobbyData = () => {
   const [rooms, setRooms] = useState<Room[]>([]);
   const [baseProfiles, setBaseProfiles] = useState<BaseProfile[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [isInitialLoading, setIsInitialLoading] = useState(true);
   const handleError = (message: string) => { setError(message); window.setTimeout(() => setError(null), 3000); };
   const fetchBaseProfiles = useCallback(async () => {
     try { setBaseProfiles(await request<BaseProfile[]>('/api/profiles')); }
@@ -21,7 +22,7 @@ export const useLobbyData = () => {
     catch (err) { handleError(err instanceof Error ? err.message : 'Falha ao carregar salas'); }
   }, []);
   useEffect(() => {
-    void fetchRooms(); void fetchBaseProfiles();
+    void Promise.all([fetchRooms(), fetchBaseProfiles()]).finally(() => setIsInitialLoading(false));
     const timer = window.setInterval(() => { void fetchRooms(); }, 3000);
     const onLobbyChanged = () => { void fetchRooms(); };
     window.addEventListener('lobby_changed', onLobbyChanged);
@@ -35,5 +36,5 @@ export const useLobbyData = () => {
     await request('/api/profiles', { method: 'POST', body: JSON.stringify({ nickname }) }); await fetchBaseProfiles();
   };
   const deleteBaseProfile = async (profileId: string) => { await request(`/api/profiles/${profileId}`, { method: 'DELETE' }); await fetchBaseProfiles(); };
-  return { rooms, baseProfiles, error, fetchRooms, fetchBaseProfiles, createRoom, deleteRoom, createBaseProfile, deleteBaseProfile };
+  return { rooms, baseProfiles, error, isInitialLoading, fetchRooms, fetchBaseProfiles, createRoom, deleteRoom, createBaseProfile, deleteBaseProfile };
 };

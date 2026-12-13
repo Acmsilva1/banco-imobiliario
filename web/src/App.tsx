@@ -1,10 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ServerSelection } from './features/lobby/components/ServerSelection';
 import { useSocket } from './features/bank/hooks/useSocket';
 import { ActionCelebration } from './features/bank/ActionCelebration';
 import { useLobbyData } from './features/lobby/hooks/useLobbyData';
 import { BusinessAvatar } from './shared/BusinessAvatar';
+import { PwaUpdateNotice } from './shared/PwaUpdateNotice';
+import { LoadingSplash } from './shared/LoadingSplash';
 import type { AssetAction } from './features/bank/bank.types';
 import { Wallet, ArrowRightLeft, History, AlertCircle, X, Trash2, Plus, Minus, Banknote, ShieldAlert, Receipt, RotateCcw, Home, Building2, ChevronDown } from 'lucide-react';
 
@@ -28,6 +30,9 @@ const parseMoneyInput = (value: string): number => {
 };
 
 export default function App() {
+  const startupStartedAt = useRef(Date.now());
+  const [startupReady, setStartupReady] = useState(false);
+  const [isEnteringRoom, setIsEnteringRoom] = useState(false);
   const [screen, setScreen] = useState<Screen>('LOBBY');
   const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
   const [roomToken, setRoomToken] = useState<string | null>(null);
@@ -61,6 +66,7 @@ export default function App() {
   const {
     rooms,
     baseProfiles,
+    isInitialLoading,
     error: lobbyError,
     createRoom,
     deleteRoom,
@@ -68,7 +74,27 @@ export default function App() {
     deleteBaseProfile
   } = useLobbyData();
 
-  const { gameState, isConnected, isBanker, bankAvailable, error, actionConfirmation, transfer, adjustBalance, adjustAssets, claimBank, releaseBank } = useSocket(selectedRoomId || '', roomToken);
+  const { gameState, isConnected, isBanker, bankAvailable, error, syncedRoomId, actionConfirmation, transfer, adjustBalance, adjustAssets, claimBank, releaseBank } = useSocket(selectedRoomId || '', roomToken);
+
+  useEffect(() => {
+    if (isInitialLoading) return;
+    const remaining = Math.max(0, 850 - (Date.now() - startupStartedAt.current));
+    const timer = window.setTimeout(() => setStartupReady(true), remaining);
+    return () => window.clearTimeout(timer);
+  }, [isInitialLoading]);
+
+  useEffect(() => {
+    if (selectedRoomId && syncedRoomId === selectedRoomId) setIsEnteringRoom(false);
+  }, [selectedRoomId, syncedRoomId]);
+
+  useEffect(() => {
+    if (!isEnteringRoom) return;
+    const timeout = window.setTimeout(() => {
+      setIsEnteringRoom(false);
+      setUiError('A conexão com a sala está demorando. Confira sua internet e tente entrar novamente.');
+    }, 15000);
+    return () => window.clearTimeout(timeout);
+  }, [isEnteringRoom]);
 
   const handleCreateRoom = () => setIsCreateRoomModalOpen(true);
 
@@ -124,6 +150,7 @@ export default function App() {
 
 
   const handleJoinRoom = async (roomId: string) => {
+    setIsEnteringRoom(true);
     try {
       const sessionId = getRoomSessionId(roomId);
       const response = await fetch(`/api/rooms/${roomId}/sessions`, {
@@ -136,7 +163,10 @@ export default function App() {
       setSelectedRoomId(roomId);
       setRoomToken(body.token);
       setScreen('GAME');
-    } catch (err) { setUiError(err instanceof Error ? err.message : 'Falha ao entrar na sala'); }
+    } catch (err) {
+      setIsEnteringRoom(false);
+      setUiError(err instanceof Error ? err.message : 'Falha ao entrar na sala');
+    }
   };
 
   const handleAddPlayer = async (profileId: string) => {
@@ -264,6 +294,10 @@ export default function App() {
 
   return (
     <div className="min-h-dvh overflow-x-hidden bg-[#020617] text-slate-100 md:min-h-screen">
+      <PwaUpdateNotice />
+      {(!startupReady || isEnteringRoom) && (
+        <LoadingSplash message={isEnteringRoom ? 'Conectando e sincronizando os empresários…' : 'Carregando salas e empresários…'} />
+      )}
       <AnimatePresence mode="wait">
         {screen === 'LOBBY' && (
           <motion.div key="lobby" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
@@ -331,6 +365,7 @@ export default function App() {
                     onClick={() => {
 
                       setScreen('LOBBY');
+                      setIsEnteringRoom(false);
                       setSelectedRoomId(null);
                       setRoomToken(null);
                     }}
@@ -592,7 +627,7 @@ export default function App() {
               <p className="mb-5 text-xs text-slate-400">O empresário entra com o saldo inicial padrão de R$ 25.000.</p>
               <div className="max-h-[55vh] space-y-2 overflow-y-auto">
                 {baseProfiles.filter((profile) => !gameState.players.some((player) => player.perfil_base_id === profile.id)).map((profile) => (
-                  <button key={profile.id} onClick={() => void handleAddPlayer(profile.id)} disabled={gameState.players.length >= 6} className="flex w-full items-center justify-between rounded-xl border border-slate-700 bg-slate-950 p-4 text-left hover:border-emerald-500/60 disabled:opacity-40">
+                  <button key={profile.id} onClick={() => void handleAddPlayer(profile.id)} disabled={gameState.players.length >= 8} className="flex w-full items-center justify-between rounded-xl border border-slate-700 bg-slate-950 p-4 text-left hover:border-emerald-500/60 disabled:opacity-40">
                     <span className="flex min-w-0 items-center gap-2 font-bold text-white"><BusinessAvatar avatarId={profile.avatar} className="h-4 w-4 shrink-0" /><span className="truncate">{profile.nickname}</span></span><span className="text-xs font-black text-emerald-300">+ R$ 25.000</span>
                   </button>
                 ))}

@@ -2,7 +2,7 @@
 
 ## Release
 
-- Versão: `1.1.0` (SemVer), definida no `package.json` raiz, nos workspaces e no `package-lock.json`.
+- Versão: `1.1.1` (SemVer), definida no `package.json` raiz, nos workspaces e no `package-lock.json`.
 - O procedimento de incremento está no [README](../README.md); o padrão comum dos apps da VPS está no [README da configuração da VPS](../work/configuracao-vps/README.md).
 
 ## Arquitetura
@@ -29,3 +29,4 @@ O deploy de produção é feito pela automação da VPS para a branch configurad
 - Perfis ficam no volume entre partidas e reinícios do app.
 - Cada sala mantém seus empresários e logs no mesmo volume até a partida ser encerrada.
 - Logs operacionais do container têm rotação configurada no Compose; encerramento da partida limpa os registros de jogo da sala.
+- A lista inicial comporta até oito empresários por sala; a interface mostra a versão e oferece aviso de atualização via PWA.

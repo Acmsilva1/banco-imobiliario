@@ -8,6 +8,7 @@ export const useSocket = (roomId: string, sessionToken: string | null) => {
   const [isBanker, setIsBanker] = useState(false);
   const [bankAvailable, setBankAvailable] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [syncedRoomId, setSyncedRoomId] = useState<string | null>(null);
   const [socket, setSocket] = useState<Socket | null>(null);
   const [actionConfirmation, setActionConfirmation] = useState<ActionConfirmation | null>(null);
 
@@ -22,9 +23,11 @@ export const useSocket = (roomId: string, sessionToken: string | null) => {
       setIsConnected(false);
       setIsBanker(false);
       setBankAvailable(false);
+      setSyncedRoomId(null);
       setGameState({ players: [], logs: [] });
       return;
     }
+    setSyncedRoomId(null);
     const client = io({ transports: ['websocket', 'polling'] });
     setSocket(client);
     client.on('connect', () => {
@@ -37,7 +40,7 @@ export const useSocket = (roomId: string, sessionToken: string | null) => {
     client.on('connect_error', () => setIsConnected(false));
     client.on('bank_role', (state: { isBanker: boolean }) => setIsBanker(state.isBanker));
     client.on('bank_available', (state: { available: boolean }) => setBankAvailable(state.available));
-    client.on('sync_state', (state: GameState) => { setGameState(state); setError(null); });
+    client.on('sync_state', (state: GameState) => { setGameState(state); setSyncedRoomId(roomId); setError(null); });
     client.on('error_message', (message: string) => setError(message));
     client.on('room_ended', () => {
       window.localStorage.removeItem(`banco-imobiliario:room-session:${roomId}`);
@@ -102,5 +105,5 @@ export const useSocket = (roomId: string, sessionToken: string | null) => {
       });
     });
   };
-  return { gameState, isConnected, isBanker, bankAvailable, error, actionConfirmation, transfer, adjustBalance, adjustAssets, claimBank, releaseBank };
+  return { gameState, isConnected, isBanker, bankAvailable, error, syncedRoomId, actionConfirmation, transfer, adjustBalance, adjustAssets, claimBank, releaseBank };
 };

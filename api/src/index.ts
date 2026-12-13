@@ -8,6 +8,7 @@ import type { AdjustmentPayload, AssetAdjustmentPayload, TransferPayload } from 
 
 const start = async () => {
 const app = fastify({ logger: { level: process.env.LOG_LEVEL || 'warn' } });
+const buildId = process.env.APP_BUILD_ID || 'dev';
 const store = new FileStore(process.env.DATA_DIR || '/data');
 const connected = new Map<string, Set<string>>();
 const playerRooms = new Map<string, { roomId: string; sessionToken: string }>();
@@ -33,7 +34,7 @@ const broadcastBankState = async (roomId: string) => {
   app.io.to(roomId).emit('bank_available', { available: bankerSessionId === null });
 };
 
-app.get('/healthz', async () => ({ status: 'ok' }));
+app.get('/healthz', async () => ({ status: 'ok', build: buildId }));
 app.get('/api/profiles', async () => store.listProfiles());
 app.post('/api/profiles', async (request, reply) => {
   try { const b = bodyObject(request.body); return reply.code(201).send(await store.createProfile(String(b.nickname || ''))); }

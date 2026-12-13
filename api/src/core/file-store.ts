@@ -166,7 +166,7 @@ export class FileStore {
       if (state.players.some((player) => player.perfil_base_id === profileId)) {
         throw new StoreError('Esse empresário já está nesta partida', 409);
       }
-      if (state.players.length >= 6) throw new StoreError('A sala já atingiu o limite de 6 jogadores', 409);
+      if (state.players.length >= 8) throw new StoreError('A sala já atingiu o limite de 8 empresários', 409);
       const player: Player = {
         id: randomUUID(),
         partida_id: roomId,
