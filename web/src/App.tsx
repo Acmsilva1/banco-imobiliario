@@ -7,6 +7,7 @@ import { useLobbyData } from './features/lobby/hooks/useLobbyData';
 import { BusinessAvatar } from './shared/BusinessAvatar';
 import { PwaUpdateNotice } from './shared/PwaUpdateNotice';
 import { LoadingSplash } from './shared/LoadingSplash';
+import { LobbyActionToast } from './shared/LobbyActionToast';
 import type { AssetAction } from './features/bank/bank.types';
 import { Wallet, ArrowRightLeft, History, AlertCircle, X, Trash2, Plus, Minus, Banknote, ShieldAlert, Receipt, RotateCcw, Home, Building2, ChevronDown } from 'lucide-react';
 
@@ -31,6 +32,7 @@ const parseMoneyInput = (value: string): number => {
 
 export default function App() {
   const startupStartedAt = useRef(Date.now());
+  const roomEntryStartedAt = useRef(0);
   const [startupReady, setStartupReady] = useState(false);
   const [isEnteringRoom, setIsEnteringRoom] = useState(false);
   const [screen, setScreen] = useState<Screen>('LOBBY');
@@ -58,6 +60,7 @@ export default function App() {
   const [isDeletingRoom, setIsDeletingRoom] = useState(false);
   const [deleteRoomError, setDeleteRoomError] = useState<string | null>(null);
   const [uiError, setUiError] = useState<string | null>(null);
+  const [lobbyConfirmation, setLobbyConfirmation] = useState<string | null>(null);
 
   // Empresários salvos da família
   const [isFamilyModalOpen, setIsFamilyModalOpen] = useState(false);
@@ -78,14 +81,23 @@ export default function App() {
 
   useEffect(() => {
     if (isInitialLoading) return;
-    const remaining = Math.max(0, 850 - (Date.now() - startupStartedAt.current));
+    const remaining = Math.max(0, 2000 - (Date.now() - startupStartedAt.current));
     const timer = window.setTimeout(() => setStartupReady(true), remaining);
     return () => window.clearTimeout(timer);
   }, [isInitialLoading]);
 
   useEffect(() => {
-    if (selectedRoomId && syncedRoomId === selectedRoomId) setIsEnteringRoom(false);
-  }, [selectedRoomId, syncedRoomId]);
+    if (!selectedRoomId || syncedRoomId !== selectedRoomId || !isEnteringRoom) return;
+    const remaining = Math.max(0, 2000 - (Date.now() - roomEntryStartedAt.current));
+    const timer = window.setTimeout(() => setIsEnteringRoom(false), remaining);
+    return () => window.clearTimeout(timer);
+  }, [selectedRoomId, syncedRoomId, isEnteringRoom]);
+
+  useEffect(() => {
+    if (!lobbyConfirmation) return;
+    const timer = window.setTimeout(() => setLobbyConfirmation(null), 2600);
+    return () => window.clearTimeout(timer);
+  }, [lobbyConfirmation]);
 
   useEffect(() => {
     if (!isEnteringRoom) return;
@@ -102,6 +114,7 @@ export default function App() {
     if (!newRoomName.trim()) return;
     try {
       await createRoom(newRoomName);
+      setLobbyConfirmation(`Sala “${newRoomName.trim()}” criada com sucesso`);
       setNewRoomName('');
       setIsCreateRoomModalOpen(false);
     } catch (err) {
@@ -120,6 +133,7 @@ export default function App() {
     setDeleteRoomError(null);
     try {
       await deleteRoom(deleteConfirmId);
+      setLobbyConfirmation('Sala excluída com sucesso');
       setDeleteConfirmId(null);
     } catch (err) {
       setDeleteRoomError(err instanceof Error ? err.message : 'Falha ao remover sala');
@@ -133,6 +147,7 @@ export default function App() {
     if (!newProfileName.trim()) return;
     try {
       await createBaseProfile(newProfileName);
+      setLobbyConfirmation(`Empresário “${newProfileName.trim()}” criado com sucesso`);
       setNewProfileName('');
       setIsFamilyModalOpen(false);
     } catch (err) {
@@ -143,6 +158,7 @@ export default function App() {
   const handleDeleteProfile = async (id: string) => {
     try {
       await deleteBaseProfile(id);
+      setLobbyConfirmation('Empresário excluído com sucesso');
     } catch (err) {
       setUiError(err instanceof Error ? err.message : 'Falha ao remover empresário');
     }
@@ -150,6 +166,7 @@ export default function App() {
 
 
   const handleJoinRoom = async (roomId: string) => {
+    roomEntryStartedAt.current = Date.now();
     setIsEnteringRoom(true);
     try {
       const sessionId = getRoomSessionId(roomId);
@@ -295,6 +312,7 @@ export default function App() {
   return (
     <div className="min-h-dvh overflow-x-hidden bg-[#020617] text-slate-100 md:min-h-screen">
       <PwaUpdateNotice />
+      <LobbyActionToast message={lobbyConfirmation} />
       {(!startupReady || isEnteringRoom) && (
         <LoadingSplash message={isEnteringRoom ? 'Conectando e sincronizando os empresários…' : 'Carregando salas e empresários…'} />
       )}

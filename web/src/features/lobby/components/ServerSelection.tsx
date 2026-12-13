@@ -1,5 +1,6 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { Users, Plus, Globe, Zap, Trash2 } from 'lucide-react';
+import { PwaInstallButton } from './PwaInstallButton';
 import type { Room } from '../lobby.types';
 
 const appVersion = import.meta.env.VITE_APP_VERSION || 'dev';
@@ -141,13 +142,16 @@ export const ServerSelection = ({ rooms, onCreateRoom, onJoinRoom, onDeleteRoom,
           <p className="mb-3 text-[9px] font-bold uppercase tracking-[0.2em] text-slate-100 drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)] sm:text-[10px] sm:tracking-[0.25em] md:mb-3 md:text-xs">
             Seja bem vindo ao mundo imobiliário
           </p>
-          <button
-            onClick={onOpenFamilyManager}
-            className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.06] px-3 py-2 text-[10px] font-black uppercase tracking-widest text-blue-100 shadow-md backdrop-blur-sm transition-all hover:border-amber-400/35 hover:bg-white/12 hover:text-white sm:rounded-2xl sm:px-4 sm:py-2.5 sm:text-xs md:px-4 md:py-2"
-          >
-            <Users className="h-4 w-4 md:h-3.5 md:w-3.5" />
-            Criar ou editar empresários
-          </button>
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <button
+              onClick={onOpenFamilyManager}
+              className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.06] px-3 py-2 text-[10px] font-black uppercase tracking-widest text-blue-100 shadow-md backdrop-blur-sm transition-all hover:border-amber-400/35 hover:bg-white/12 hover:text-white sm:rounded-2xl sm:px-4 sm:py-2.5 sm:text-xs md:px-4 md:py-2"
+            >
+              <Users className="h-4 w-4 md:h-3.5 md:w-3.5" />
+              Criar ou editar empresários
+            </button>
+            <PwaInstallButton />
+          </div>
         </div>
       </motion.div>
 

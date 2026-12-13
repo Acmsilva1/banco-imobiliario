@@ -2,7 +2,7 @@
 
 ## Release
 
-- Versão: `1.1.1` (SemVer), definida no `package.json` raiz, nos workspaces e no `package-lock.json`.
+- Versão: `1.1.2` (SemVer), definida no `package.json` raiz, nos workspaces e no `package-lock.json`.
 - O procedimento de incremento está no [README](../README.md); o padrão comum dos apps da VPS está no [README da configuração da VPS](../work/configuracao-vps/README.md).
 
 ## Arquitetura
