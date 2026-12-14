@@ -1,5 +1,5 @@
 import { randomBytes, randomUUID } from 'node:crypto';
-import { mkdir, readFile, readdir, rename, rm, stat, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir, rename, rm, stat, writeFile } from './doc-fs.js';
 import { join } from 'node:path';
 import { isBusinessAvatar, pickBusinessAvatar } from './business-avatars.js';
 import { computeAdjustedBalance, computeTransferBalances } from '../features/bank/bank.rules.js';
