@@ -1,8 +1,7 @@
 import fastify from 'fastify';
-import fastifyIO from 'fastify-socket.io';
 import fastifyStatic from '@fastify/static';
 import { join } from 'node:path';
-import type { Socket } from 'socket.io';
+import { Server, type Socket } from 'socket.io';
 import { FileStore, StoreError } from './core/file-store.js';
 import type { AdjustmentPayload, AssetAdjustmentPayload, TransferPayload } from './features/bank/bank.types.js';
 
@@ -15,7 +14,9 @@ const playerRooms = new Map<string, { roomId: string; sessionToken: string }>();
 const webRoot = join(process.cwd(), 'public');
 
 await store.initialize();
-await app.register(fastifyIO, { cors: { origin: true, methods: ['GET', 'POST', 'DELETE'] } });
+const io = new Server(app.server, { cors: { origin: true, methods: ['GET', 'POST', 'DELETE'] } });
+app.decorate('io', io);
+app.addHook('onClose', (_instance, done) => { io.close(); done(); });
 if (process.env.NODE_ENV === 'production') await app.register(fastifyStatic, { root: webRoot, prefix: '/' });
 
 const sendError = (reply: { code: (status: number) => { send: (body: unknown) => unknown } }, error: unknown) => {
