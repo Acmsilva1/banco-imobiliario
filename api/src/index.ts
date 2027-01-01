@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import fastify from 'fastify';
 import fastifyStatic from '@fastify/static';
 import { join } from 'node:path';
@@ -12,6 +13,7 @@ const COMPRESSIBLE_CONTENT_TYPE = /^(text\/|application\/javascript|application\
 const start = async () => {
   const app = fastify({ logger: { level: process.env.LOG_LEVEL || 'warn' } });
   const buildId = process.env.APP_BUILD_ID || 'dev';
+  const appVersion = (JSON.parse(readFileSync(join(process.cwd(), 'package.json'), 'utf8')) as { version: string }).version;
   const store = new FileStore(process.env.DATA_DIR || '/data');
   const connected = new Map<string, Set<string>>();
   const playerRooms = new Map<string, { roomId: string; sessionToken: string }>();
@@ -54,7 +56,7 @@ const start = async () => {
       root: webRoot,
       prefix: '/',
       setHeaders: (res, filePath) => {
-        if (filePath.endsWith('/sw.js') || filePath.endsWith('\\sw.js')) {
+        if (filePath.endsWith('/manifest.json') || filePath.endsWith('/sw.js') || filePath.endsWith('\\sw.js')) {
           res.header('Cache-Control', 'no-cache, no-store, must-revalidate');
         } else if (filePath.includes('/assets/') || filePath.includes('\\assets\\')) {
           res.header('Cache-Control', 'public, max-age=31536000, immutable');
@@ -83,7 +85,10 @@ const start = async () => {
     app.io.to(roomId).emit('bank_available', { available: bankerSessionId === null });
   };
 
-  app.get('/healthz', async () => ({ status: 'ok', build: buildId }));
+  app.get('/healthz', async (_request, reply) => {
+    reply.header('Cache-Control', 'no-store');
+    return { status: 'ok', build: buildId, version: appVersion };
+  });
   app.get('/api/profiles', async () => store.listProfiles());
   app.post('/api/profiles', async (request, reply) => {
     try { const b = bodyObject(request.body); return reply.code(201).send(await store.createProfile(String(b.nickname || ''))); }

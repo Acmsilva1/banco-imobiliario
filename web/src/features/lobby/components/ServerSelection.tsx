@@ -2,9 +2,9 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { Users, Plus, Globe, Zap, Trash2, Sun, Moon } from 'lucide-react';
 import type { AppTheme } from '../../../shared/useTheme';
 import { PwaInstallButton } from './PwaInstallButton';
+import { LobbyVersionUpdate } from '../../../shared/PwaUpdateNotice';
 import type { Room } from '../lobby.types';
 
-const appVersion = import.meta.env.VITE_APP_VERSION || 'dev';
 
 const glassPanel =
   'rounded-2xl border border-amber-900/30 bg-slate-950/[0.18] shadow-[0_0_40px_rgba(0,0,0,0.35)] backdrop-blur-md backdrop-saturate-125 ring-1 ring-amber-950/20';
@@ -165,6 +165,7 @@ export const ServerSelection = ({ rooms, onCreateRoom, onJoinRoom, onDeleteRoom,
               <span>{theme === 'dark' ? 'Claro' : 'Escuro'}</span>
             </button>
           </div>
+          <LobbyVersionUpdate />
         </div>
       </motion.div>
 
@@ -326,7 +327,7 @@ export const ServerSelection = ({ rooms, onCreateRoom, onJoinRoom, onDeleteRoom,
         )}
 
         <div className="border-t border-white/5 bg-black/20 px-4 py-1.5 text-center text-[9px] text-slate-500 md:text-left md:px-4 lg:px-5 lg:text-[10px]">
-          Partidas em lobby · máximo 8 empresários por sala · v{appVersion}
+          Partidas em lobby · máximo 8 empresários por sala
         </div>
       </motion.div>
       </div>
