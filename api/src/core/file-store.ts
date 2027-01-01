@@ -3,7 +3,7 @@ import { mkdir, readFile, readdir, rename, rm, stat, writeFile } from './doc-fs.
 import { join } from 'node:path';
 import { isBusinessAvatar, pickBusinessAvatar } from './business-avatars.js';
 import { computeAdjustedBalance, computeTransferBalances } from '../features/bank/bank.rules.js';
-import type { AdjustmentPayload, AssetAdjustmentPayload, Player, Room, Transaction, TransferPayload } from '../features/bank/bank.types.js';
+import type { AdjustmentPayload, AssetAdjustmentPayload, GameStatePayload, Player, Room, Transaction, TransferPayload } from '../features/bank/bank.types.js';
 
 export interface BaseProfile {
   id: string;
@@ -17,6 +17,8 @@ interface MatchState {
   logs: Transaction[];
   sessionIds?: string[];
   bankerSessionId?: string | null;
+  version?: number;
+  processedTxIds?: string[];
 }
 
 export class StoreError extends Error {
@@ -25,6 +27,8 @@ export class StoreError extends Error {
     this.name = 'StoreError';
   }
 }
+
+const MAX_PROCESSED_TX_IDS = 64;
 
 export class FileStore {
   private readonly matchesDirectory: string;
@@ -111,7 +115,15 @@ export class FileStore {
       players_count: 0
     };
     await mkdir(this.roomDirectory(id), { recursive: true, mode: 0o700 });
-    await this.writeJson(this.stateFile(id), { room, players: [], logs: [], sessionIds: [], bankerSessionId: null } satisfies MatchState);
+    await this.writeJson(this.stateFile(id), {
+      room,
+      players: [],
+      logs: [],
+      sessionIds: [],
+      bankerSessionId: null,
+      version: 0,
+      processedTxIds: []
+    } satisfies MatchState);
     return room;
   }
 
@@ -158,7 +170,7 @@ export class FileStore {
     });
   }
 
-  async addPlayerFromProfile(roomId: string, profileId: string): Promise<Player> {
+  async addPlayerFromProfile(roomId: string, profileId: string): Promise<{ player: Player; state: GameStatePayload }> {
     return this.serial('room:' + roomId, async () => {
       const state = await this.readState(roomId);
       const profile = (await this.listProfiles()).find((candidate) => candidate.id === profileId);
@@ -177,8 +189,9 @@ export class FileStore {
         perfil_base_id: profile.id
       };
       state.players.push(player);
+      state.version = (state.version ?? 0) + 1;
       await this.writeJson(this.stateFile(roomId), state);
-      return player;
+      return { player, state: this.buildGameState(state) };
     });
   }
 
@@ -189,18 +202,18 @@ export class FileStore {
     return player;
   }
 
-  async getGameState(roomId: string): Promise<{ players: Player[]; logs: Transaction[] }> {
+  async getGameState(roomId: string): Promise<GameStatePayload> {
     const state = await this.readState(roomId);
-    return {
-      players: [...state.players].sort((left, right) => left.nickname.localeCompare(right.nickname)),
-      logs: [...state.logs].sort((left, right) => right.criada_em.localeCompare(left.criada_em)).slice(0, 50)
-    };
+    return this.buildGameState(state);
   }
 
-  async transfer(payload: TransferPayload, actorId: string | null): Promise<{ players: Player[]; logs: Transaction[] }> {
+  async transfer(payload: TransferPayload, actorId: string | null): Promise<GameStatePayload> {
     return this.serial('room:' + payload.partidaId, async () => {
       if (payload.fromId === payload.toId) throw new StoreError('Escolha dois jogadores diferentes', 400);
       const state = await this.readState(payload.partidaId);
+      if (this.hasProcessedTx(state, payload.clientTxId)) {
+        return this.buildGameState(state);
+      }
       const fromPlayer = state.players.find((player) => player.id === payload.fromId);
       const toPlayer = state.players.find((player) => player.id === payload.toId);
       if (!fromPlayer || !toPlayer) throw new StoreError('Os dois jogadores precisam pertencer à partida', 404);
@@ -224,14 +237,19 @@ export class FileStore {
         ator_id: actorId
       });
       state.logs = state.logs.slice(0, 50);
+      state.version = (state.version ?? 0) + 1;
+      this.recordProcessedTx(state, payload.clientTxId);
       await this.writeJson(this.stateFile(payload.partidaId), state);
-      return this.getGameState(payload.partidaId);
+      return this.buildGameState(state);
     });
   }
 
-  async adjustBalance(payload: AdjustmentPayload, actorId: string | null): Promise<{ players: Player[]; logs: Transaction[] }> {
+  async adjustBalance(payload: AdjustmentPayload, actorId: string | null): Promise<GameStatePayload> {
     return this.serial('room:' + payload.partidaId, async () => {
       const state = await this.readState(payload.partidaId);
+      if (this.hasProcessedTx(state, payload.clientTxId)) {
+        return this.buildGameState(state);
+      }
       const player = state.players.find((candidate) => candidate.id === payload.playerId);
       if (!player) throw new StoreError('Jogador não encontrado nesta partida', 404);
       let nextBalance: number;
@@ -250,12 +268,14 @@ export class FileStore {
         ator_id: actorId
       });
       state.logs = state.logs.slice(0, 50);
+      state.version = (state.version ?? 0) + 1;
+      this.recordProcessedTx(state, payload.clientTxId);
       await this.writeJson(this.stateFile(payload.partidaId), state);
-      return this.getGameState(payload.partidaId);
+      return this.buildGameState(state);
     });
   }
 
-  async adjustAssets(payload: AssetAdjustmentPayload, actorId: string | null): Promise<{ players: Player[]; logs: Transaction[] }> {
+  async adjustAssets(payload: AssetAdjustmentPayload, actorId: string | null): Promise<GameStatePayload> {
     return this.serial('room:' + payload.partidaId, async () => {
       const validActions = ['BUY_HOUSE', 'SELL_HOUSE', 'BUY_PROPERTY', 'SELL_PROPERTY'];
       if (!validActions.includes(payload.action)) throw new StoreError('Ação de propriedade inválida', 400);
@@ -266,6 +286,9 @@ export class FileStore {
       }
 
       const state = await this.readState(payload.partidaId);
+      if (this.hasProcessedTx(state, payload.clientTxId)) {
+        return this.buildGameState(state);
+      }
       const player = state.players.find((candidate) => candidate.id === payload.playerId);
       if (!player) throw new StoreError('Jogador não encontrado nesta partida', 404);
       const isHouse = payload.action.endsWith('HOUSE');
@@ -286,8 +309,10 @@ export class FileStore {
         ator_id: actorId
       });
       state.logs = state.logs.slice(0, 50);
+      state.version = (state.version ?? 0) + 1;
+      this.recordProcessedTx(state, payload.clientTxId);
       await this.writeJson(this.stateFile(payload.partidaId), state);
-      return this.getGameState(payload.partidaId);
+      return this.buildGameState(state);
     });
   }
 
@@ -299,6 +324,28 @@ export class FileStore {
       await rename(directory, tombstone);
       await rm(tombstone, { recursive: true, force: true });
     });
+  }
+
+  private buildGameState(state: MatchState): GameStatePayload {
+    return {
+      players: [...state.players].sort((left, right) => left.nickname.localeCompare(right.nickname)),
+      logs: [...state.logs].sort((left, right) => right.criada_em.localeCompare(left.criada_em)).slice(0, 50),
+      version: state.version ?? 0
+    };
+  }
+
+  private hasProcessedTx(state: MatchState, clientTxId?: string): boolean {
+    if (!clientTxId) return false;
+    return Boolean(state.processedTxIds?.includes(clientTxId));
+  }
+
+  private recordProcessedTx(state: MatchState, clientTxId?: string): void {
+    if (!clientTxId) return;
+    state.processedTxIds ??= [];
+    state.processedTxIds.push(clientTxId);
+    if (state.processedTxIds.length > MAX_PROCESSED_TX_IDS) {
+      state.processedTxIds = state.processedTxIds.slice(-MAX_PROCESSED_TX_IDS);
+    }
   }
 
   private async uniqueRoomCode(): Promise<string> {
@@ -359,6 +406,8 @@ export class FileStore {
       const state = await this.readJson<MatchState>(this.stateFile(roomId));
       state.sessionIds ??= [];
       state.bankerSessionId ??= null;
+      state.version ??= 0;
+      state.processedTxIds ??= [];
       for (const player of state.players) {
         const legacyPlayer = player as Player & { casas?: number; propriedades?: number };
         delete legacyPlayer.casas;

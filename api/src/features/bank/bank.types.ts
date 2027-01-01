@@ -25,11 +25,18 @@ export interface Transaction {
   ator_id: string | null;
 }
 
+export interface GameStatePayload {
+  players: Player[];
+  logs: Transaction[];
+  version: number;
+}
+
 export interface TransferPayload {
   fromId: string;
   toId: string;
   amount: number;
   partidaId: string;
+  clientTxId?: string;
 }
 
 export interface AdjustmentPayload {
@@ -37,6 +44,7 @@ export interface AdjustmentPayload {
   amount: number;
   label: string;
   partidaId: string;
+  clientTxId?: string;
 }
 
 export type AssetAction = 'BUY_HOUSE' | 'SELL_HOUSE' | 'BUY_PROPERTY' | 'SELL_PROPERTY';
@@ -47,4 +55,5 @@ export interface AssetAdjustmentPayload {
   quantity: number;
   amount: number;
   partidaId: string;
+  clientTxId?: string;
 }
