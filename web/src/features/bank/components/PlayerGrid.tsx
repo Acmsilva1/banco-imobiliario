@@ -1,6 +1,7 @@
 import { memo, useMemo } from 'react';
 import { Plus } from 'lucide-react';
 import type { Player } from '../bank.types';
+import { BankruptStamp, isBankrupt } from '../bankruptcy';
 import { formatSignedMoney, getInitial, getPlayerTone } from './playerPalette';
 
 interface PlayerGridProps {
@@ -52,18 +53,28 @@ export const PlayerGrid = memo(({ players, onOpenAddPlayer }: PlayerGridProps) =
           {sortedPlayers.map((player) => (
             <div
               key={player.id}
-              className="flex min-w-0 items-center gap-2.5 border-b border-r border-[var(--border-soft)] px-3 py-2.5"
+              className={'flex min-w-0 items-center gap-2.5 border-b border-r border-[var(--border-soft)] px-3 py-2.5' + (isBankrupt(player.saldo) ? ' player-bankrupt' : '')}
             >
               <span
                 className={`grid h-8 w-8 shrink-0 place-items-center rounded-[10px] text-[12px] font-bold ${getPlayerTone(player.id)}`}
                 aria-hidden="true"
+                data-bankrupt={isBankrupt(player.saldo) || undefined}
               >
                 {getInitial(player.nickname)}
               </span>
               <div className="min-w-0">
-                <p className="truncate text-[12px] font-medium leading-tight text-[var(--text-muted)]">
-                  {player.nickname}
-                </p>
+                {isBankrupt(player.saldo) ? (
+                  <div className="bankrupt-heading">
+                    <p className="truncate text-[12px] font-medium leading-tight bankrupt-name" title={player.nickname}>
+                      {player.nickname}
+                    </p>
+                    <BankruptStamp />
+                  </div>
+                ) : (
+                  <p className="truncate text-[12px] font-medium leading-tight text-[var(--text-muted)]">
+                    {player.nickname}
+                  </p>
+                )}
                 <p
                   className={`truncate text-[14.5px] font-bold leading-snug tracking-[-0.02em] tabular-nums ${
                     player.saldo < 0 ? 'text-[var(--neg)]' : 'text-[var(--text-main)]'

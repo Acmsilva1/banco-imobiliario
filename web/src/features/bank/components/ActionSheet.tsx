@@ -1,6 +1,7 @@
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowDown, ArrowLeftRight, ArrowUp, Delete, History, Home, Minus, Plus, UserPlus, X } from 'lucide-react';
 import type { AssetAction, GameSheetState, Player, TransactionLog } from '../bank.types';
+import { BankruptStamp, isBankrupt } from '../bankruptcy';
 import type { BaseProfile } from '../../lobby/lobby.types';
 import { formatMoney, formatSignedMoney, getInitial, getPlayerTone, parseMoneyInput, parseTransactionLog } from './playerPalette';
 
@@ -256,13 +257,20 @@ export const ActionSheet = memo(({
                     onAdjustBalance(player.id, sheet.amount, sheet.label);
                     onClose();
                   }}
-                  className="flex h-16 items-center gap-2.5 rounded-[14px] border border-[var(--border)] bg-[var(--bg-surface)] px-3 text-left transition-transform active:scale-[0.97] hover:border-[var(--accent)]"
+                  className={'flex h-16 items-center gap-2.5 rounded-[14px] border border-[var(--border)] bg-[var(--bg-surface)] px-3 text-left transition-transform active:scale-[0.97] hover:border-[var(--accent)]' + (isBankrupt(player.saldo) ? ' player-bankrupt rounded-[14px]' : '')}
                 >
                   <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-[10px] text-[13px] font-bold ${getPlayerTone(player.id)}`}>
                     {getInitial(player.nickname)}
                   </span>
                   <div className="min-w-0">
-                    <p className="truncate text-[14px] font-bold leading-tight text-[var(--text-main)]">{player.nickname}</p>
+                    {isBankrupt(player.saldo) ? (
+                        <div className="bankrupt-heading">
+                          <p className="truncate text-[14px] font-bold leading-tight bankrupt-name">{player.nickname}</p>
+                          <BankruptStamp compact />
+                        </div>
+                      ) : (
+                        <p className="truncate text-[14px] font-bold leading-tight text-[var(--text-main)]">{player.nickname}</p>
+                      )}
                     <p className="truncate text-[11.5px] font-medium tabular-nums text-[var(--text-soft)]">
                       {formatSignedMoney(player.saldo)}
                     </p>
@@ -316,7 +324,9 @@ export const ActionSheet = memo(({
                         : 'border-[var(--border)] bg-[var(--bg-surface)] text-[var(--text-main)] hover:border-[#b7beb3]'
                     }`}
                   >
-                    <span className="truncate">{player.nickname}</span>
+                    <span className={isBankrupt(player.saldo) ? 'truncate max-w-full bankrupt-name' : 'truncate'}>{player.nickname}</span>
+
+                    {isBankrupt(player.saldo) && <BankruptStamp compact />}
                   </button>
                 );
               })}
@@ -413,7 +423,9 @@ export const ActionSheet = memo(({
                             : 'border-[var(--border)] bg-[var(--bg-surface)] text-[var(--text-main)]'
                         }`}
                       >
-                        <span className="truncate">{player.nickname}</span>
+                        <span className={isBankrupt(player.saldo) ? 'truncate max-w-full bankrupt-name' : 'truncate'}>{player.nickname}</span>
+
+                        {isBankrupt(player.saldo) && <BankruptStamp compact />}
                       </button>
                     );
                   })}
@@ -438,7 +450,9 @@ export const ActionSheet = memo(({
                           : 'border-[var(--border)] bg-[var(--bg-surface)] text-[var(--text-main)]'
                       }`}
                     >
-                      <span className="truncate">{player.nickname}</span>
+                      <span className={isBankrupt(player.saldo) ? 'truncate max-w-full bankrupt-name' : 'truncate'}>{player.nickname}</span>
+
+                      {isBankrupt(player.saldo) && <BankruptStamp compact />}
                     </button>
                   );
                 })}
@@ -536,7 +550,9 @@ export const ActionSheet = memo(({
                         : 'border-[var(--border)] bg-[var(--bg-surface)] text-[var(--text-main)]'
                     }`}
                   >
-                    <span className="truncate">{player.nickname}</span>
+                    <span className={isBankrupt(player.saldo) ? 'truncate max-w-full bankrupt-name' : 'truncate'}>{player.nickname}</span>
+
+                    {isBankrupt(player.saldo) && <BankruptStamp compact />}
                   </button>
                 );
               })}

@@ -1,5 +1,5 @@
-const BUILD_ID = '06d37bd564b8';
-const CACHE_NAME = 'bank-v4-1.2.1-06d37bd564b8';
+const BUILD_ID = 'fa51f8686199';
+const CACHE_NAME = 'bank-v4-1.2.2-fa51f8686199';
 const ASSETS = [
   '/',
   '/index.html',

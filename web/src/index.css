@@ -354,6 +354,98 @@ html[data-theme="light"] { color-scheme: light; }
   font-variant-numeric: tabular-nums;
 }
 
+.player-bankrupt {
+  position: relative;
+  background-color: var(--bg-subtle);
+}
+button.player-bankrupt {
+  height: auto;
+  min-height: 4rem;
+  padding-top: .5rem;
+  padding-bottom: .5rem;
+}
+.player-bankrupt::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 1px dashed #a5aaa4;
+  border-radius: 11px;
+  pointer-events: none;
+}
+[data-bankrupt="true"] {
+  filter: grayscale(1);
+  opacity: .6;
+}
+.bankrupt-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 5px;
+  min-width: 0;
+  margin-bottom: 1px;
+}
+.bankrupt-name,
+button.bg-\[var\(--accent\)\] .bankrupt-name {
+  max-width: 100%;
+  color: #626965;
+  text-decoration: line-through;
+  text-decoration-color: rgba(98, 105, 101, .65);
+  text-decoration-thickness: 1px;
+}
+.bankrupt-stamp {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 4px;
+  border: 1.5px solid #9f263d;
+  border-radius: 3px;
+  background: #fff1f2;
+  color: #92213a;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 8.5px;
+  font-weight: 900;
+  line-height: 1.2;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: rotate(-2deg);
+  margin: 0 1px;
+}
+.bankrupt-stamp--compact {
+  font-size: 8px;
+  padding: 0 3px;
+  border-width: 1px;
+}
+button:has(> .bankrupt-stamp--compact) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  height: auto;
+  min-height: 2.25rem;
+  padding-top: 3px;
+  padding-bottom: 3px;
+  border-style: dashed;
+}
+[data-theme="dark"] .bankrupt-name {
+  color: #a3ada8;
+  text-decoration-color: rgba(163, 173, 168, .65);
+}
+button.bg-\[var\(--accent\)\] > .bankrupt-name,
+[data-theme="dark"] button.bg-\[var\(--accent\)\] > .bankrupt-name {
+  color: #e0e4e1;
+}
+[data-theme="dark"] .player-bankrupt::after {
+  border-color: #53645c;
+}
+[data-theme="dark"] .bankrupt-stamp {
+  border-color: #f3a0ad;
+  background: #44212a;
+  color: #ffd0d7;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .app-loading-splash__progress span,
   .screen-enter,
