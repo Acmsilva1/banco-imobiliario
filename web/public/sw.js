@@ -1,5 +1,5 @@
 const BUILD_ID = '__APP_BUILD_ID__';
-const CACHE_NAME = 'bank-v4-1.2.0';
+const CACHE_NAME = 'bank-v4-1.2.1';
 const ASSETS = [
   '/',
   '/index.html',
