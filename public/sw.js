@@ -1,5 +1,5 @@
 const BUILD_ID = 'local';
-const CACHE_NAME = `bank-v2-${BUILD_ID}`;
+const CACHE_NAME = `bank-v3-${BUILD_ID}`;
 const ASSETS = [
   '/',
   '/index.html',

@@ -1,5 +1,6 @@
 import { motion, useReducedMotion } from 'framer-motion';
-import { Users, Plus, Globe, Zap, Trash2 } from 'lucide-react';
+import { Users, Plus, Globe, Zap, Trash2, Sun, Moon } from 'lucide-react';
+import type { AppTheme } from '../../../shared/useTheme';
 import { PwaInstallButton } from './PwaInstallButton';
 import type { Room } from '../lobby.types';
 
@@ -84,9 +85,11 @@ interface ServerSelectionProps {
   onJoinRoom: (roomId: string) => void;
   onDeleteRoom: (roomId: string) => void;
   onOpenFamilyManager: () => void;
+  theme: AppTheme;
+  onToggleTheme: () => void;
 }
 
-export const ServerSelection = ({ rooms, onCreateRoom, onJoinRoom, onDeleteRoom, onOpenFamilyManager }: ServerSelectionProps) => {
+export const ServerSelection = ({ rooms, onCreateRoom, onJoinRoom, onDeleteRoom, onOpenFamilyManager, theme, onToggleTheme }: ServerSelectionProps) => {
   const reduceMotion = useReducedMotion();
 
   return (
@@ -151,6 +154,16 @@ export const ServerSelection = ({ rooms, onCreateRoom, onJoinRoom, onDeleteRoom,
               Criar ou editar empresários
             </button>
             <PwaInstallButton />
+            <button
+              type="button"
+              onClick={onToggleTheme}
+              aria-label={theme === 'dark' ? 'Mudar para modo claro' : 'Mudar para modo escuro'}
+              title={theme === 'dark' ? 'Modo claro' : 'Modo escuro'}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.08] px-3 py-2 text-[10px] font-black uppercase tracking-widest text-slate-100 shadow-md transition-colors hover:bg-white/15 sm:rounded-2xl sm:px-3.5 sm:py-2.5 sm:text-xs md:py-2"
+            >
+              {theme === 'dark' ? <Sun className="h-4 w-4 text-amber-300" aria-hidden="true" /> : <Moon className="h-4 w-4 text-blue-200" aria-hidden="true" />}
+              <span>{theme === 'dark' ? 'Claro' : 'Escuro'}</span>
+            </button>
           </div>
         </div>
       </motion.div>

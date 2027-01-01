@@ -16,18 +16,18 @@ export const TopToast = memo(({ confirmation }: TopToastProps) => {
       key={confirmation.id}
       role="status"
       aria-live="polite"
-      className="toast-enter pointer-events-none fixed left-1/2 top-3 z-[75] flex max-w-[92vw] -translate-x-1/2 items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold shadow-[0_6px_20px_rgba(20,45,32,0.14)]"
+      className="toast-enter pointer-events-none fixed left-1/2 top-3 z-[75] flex max-w-[92vw] -translate-x-1/2 items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold shadow-[0_6px_20px_rgba(0,0,0,0.18)]"
       style={{
-        backgroundColor: isError ? '#fef2f2' : '#ffffff',
-        borderColor: isError ? '#fecaca' : '#cfe4d6',
-        color: isError ? '#991b1b' : '#174c37'
+        backgroundColor: isError ? 'var(--toast-err-bg)' : 'var(--toast-bg)',
+        borderColor: isError ? 'var(--toast-err-border)' : 'var(--toast-border)',
+        color: isError ? 'var(--toast-err-fg)' : 'var(--toast-fg)'
       }}
     >
       <span
         className="grid h-[18px] w-[18px] shrink-0 place-items-center rounded-full"
         style={{
-          backgroundColor: isError ? '#fee2e2' : '#d9f2e3',
-          color: isError ? '#b91c1c' : '#147348'
+          backgroundColor: isError ? 'var(--neg-bg)' : 'var(--pos-bg)',
+          color: isError ? 'var(--neg)' : 'var(--pos)'
         }}
         aria-hidden="true"
       >

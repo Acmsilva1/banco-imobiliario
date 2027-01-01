@@ -14,6 +14,7 @@ import { ActionSheet } from './features/bank/components/ActionSheet';
 import { TopToast } from './features/bank/components/TopToast';
 import type { ActionConfirmation, AssetAction, GameSheetState } from './features/bank/bank.types';
 import { Trash2, X } from 'lucide-react';
+import { useTheme } from './shared/useTheme';
 
 type Screen = 'LOBBY' | 'GAME';
 const roomSessionStorageKey = (roomId: string) => `banco-imobiliario:room-session:${roomId}`;
@@ -28,6 +29,7 @@ const getRoomSessionId = (roomId: string): string => {
 };
 
 export default function App() {
+  const { theme, toggleTheme } = useTheme();
   const [isEnteringRoom, setIsEnteringRoom] = useState(false);
   const [screen, setScreen] = useState<Screen>('LOBBY');
   const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
@@ -231,7 +233,7 @@ export default function App() {
   const currentRoomName = rooms.find((room) => room.id === selectedRoomId)?.nome || 'Banco Digital';
 
   return (
-    <div className={`min-h-dvh overflow-x-hidden ${screen === 'GAME' ? 'bg-[#f4f3ed] text-[#17231e]' : 'bg-[#020617] text-slate-100'}`}>
+    <div className={`min-h-dvh overflow-x-hidden ${screen === 'GAME' ? 'bg-[var(--bg-app)] text-[var(--text-main)]' : 'bg-[#020617] text-slate-100'}`}>
       <PwaUpdateNotice />
       <LobbyActionToast message={lobbyConfirmation} />
 
@@ -247,12 +249,14 @@ export default function App() {
             onJoinRoom={handleJoinRoom}
             onDeleteRoom={handleDeleteRoom}
             onOpenFamilyManager={() => setIsFamilyModalOpen(true)}
+            theme={theme}
+            onToggleTheme={toggleTheme}
           />
         </div>
       )}
 
       {screen === 'GAME' && (
-        <div className="screen-enter min-h-dvh bg-[#f4f3ed] text-[#17231e] [font-variant-numeric:tabular-nums]">
+        <div className="screen-enter min-h-dvh bg-[var(--bg-app)] text-[var(--text-main)] [font-variant-numeric:tabular-nums]">
           <TopToast confirmation={topToastConfirmation} />
 
           <GameHeader
@@ -260,6 +264,8 @@ export default function App() {
             isConnected={isConnected}
             isBanker={isBanker}
             bankAvailable={bankAvailable}
+            theme={theme}
+            onToggleTheme={toggleTheme}
             onClaimBank={claimBank}
             onReleaseBank={releaseBank}
             onExit={handleExitRoom}

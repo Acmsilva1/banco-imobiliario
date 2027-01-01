@@ -178,10 +178,10 @@ export const ActionSheet = memo(({
   const renderKeypadAndIncrements = () => (
     <>
       <div className="mt-2 grid grid-cols-4 gap-1.5">
-        <button type="button" onClick={() => setAmountInput((v) => addIncrement(v, 100))} className="h-8 rounded-[9px] bg-[#e9ebdf] text-[12px] font-semibold text-[#214b3b] active:scale-[0.97]">+100</button>
-        <button type="button" onClick={() => setAmountInput((v) => addIncrement(v, 500))} className="h-8 rounded-[9px] bg-[#e9ebdf] text-[12px] font-semibold text-[#214b3b] active:scale-[0.97]">+500</button>
-        <button type="button" onClick={() => setAmountInput((v) => addIncrement(v, 1000))} className="h-8 rounded-[9px] bg-[#e9ebdf] text-[12px] font-semibold text-[#214b3b] active:scale-[0.97]">+1.000</button>
-        <button type="button" onClick={() => setAmountInput('')} className="h-8 rounded-[9px] bg-[#ebece3] text-[12px] font-semibold text-[#536057] active:scale-[0.97]">Limpar</button>
+        <button type="button" onClick={() => setAmountInput((v) => addIncrement(v, 100))} className="h-8 rounded-[9px] bg-[var(--bg-inc)] text-[12px] font-semibold text-[var(--bg-inc-fg)] active:scale-[0.97]">+100</button>
+        <button type="button" onClick={() => setAmountInput((v) => addIncrement(v, 500))} className="h-8 rounded-[9px] bg-[var(--bg-inc)] text-[12px] font-semibold text-[var(--bg-inc-fg)] active:scale-[0.97]">+500</button>
+        <button type="button" onClick={() => setAmountInput((v) => addIncrement(v, 1000))} className="h-8 rounded-[9px] bg-[var(--bg-inc)] text-[12px] font-semibold text-[var(--bg-inc-fg)] active:scale-[0.97]">+1.000</button>
+        <button type="button" onClick={() => setAmountInput('')} className="h-8 rounded-[9px] bg-[var(--bg-pill)] text-[12px] font-semibold text-[var(--text-muted)] active:scale-[0.97]">Limpar</button>
       </div>
       <div className="mt-2 grid grid-cols-3 gap-1.5">
         {KEYPAD_KEYS.map((key) => (
@@ -190,7 +190,7 @@ export const ActionSheet = memo(({
             type="button"
             onClick={() => setAmountInput((prev) => appendDigit(prev, key))}
             aria-label={key === 'del' ? 'Apagar dígito' : key}
-            className="grid h-10 place-items-center rounded-[10px] border border-[#e6e7dd] bg-white text-[17px] font-semibold text-[#17231e] active:scale-[0.97] active:bg-[#f0f1e9]"
+            className="grid h-10 place-items-center rounded-[10px] border border-[var(--border)] bg-[var(--bg-surface)] text-[17px] font-semibold text-[var(--text-main)] active:scale-[0.97] active:bg-[var(--bg-subtle)]"
           >
             {key === 'del' ? <Delete className="h-[18px] w-[18px]" strokeWidth={2} aria-hidden="true" /> : key}
           </button>
@@ -202,7 +202,7 @@ export const ActionSheet = memo(({
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center md:items-center md:p-4">
       <div
-        className="overlay-enter fixed inset-0 bg-[#0c1914]/55"
+        className="overlay-enter fixed inset-0 bg-[var(--overlay)]"
         onClick={onClose}
         aria-hidden="true"
       />
@@ -210,34 +210,34 @@ export const ActionSheet = memo(({
       <section
         role="dialog"
         aria-modal="true"
-        className="sheet-enter relative z-10 max-h-[92dvh] w-full overflow-y-auto overscroll-contain rounded-t-[26px] bg-[#faf9f4] px-4 pb-[max(18px,env(safe-area-inset-bottom))] pt-2.5 text-[#17231e] shadow-[0_-12px_35px_rgba(0,0,0,0.18)] md:max-w-[440px] md:rounded-[24px] md:pb-5 md:pt-4"
+        className="sheet-enter relative z-10 max-h-[92dvh] w-full overflow-y-auto overscroll-contain rounded-t-[26px] bg-[var(--bg-sheet)] px-4 pb-[max(18px,env(safe-area-inset-bottom))] pt-2.5 text-[var(--text-main)] shadow-[0_-12px_35px_rgba(0,0,0,0.18)] md:max-w-[440px] md:rounded-[24px] md:pb-5 md:pt-4"
       >
-        <div className="mx-auto mb-3 h-1 w-9 rounded-full bg-[#d4d6cc] md:hidden" aria-hidden="true" />
+        <div className="mx-auto mb-3 h-1 w-9 rounded-full bg-[var(--handle)] md:hidden" aria-hidden="true" />
 
         {sheet.type === 'FIXED' && (
           <>
             <div className="flex items-center gap-3">
               <div
                 className={`grid h-11 w-11 shrink-0 place-items-center rounded-[13px] ${
-                  sheet.amount > 0 ? 'bg-[#dceee3] text-[#147348]' : 'bg-[#f8e7e2] text-[#b64b3d]'
+                  sheet.amount > 0 ? 'bg-[var(--pos-bg)] text-[var(--pos)]' : 'bg-[var(--neg-bg)] text-[var(--neg)]'
                 }`}
               >
                 {sheet.amount > 0 ? <ArrowDown className="h-5 w-5" /> : <ArrowUp className="h-5 w-5" />}
               </div>
               <div className="min-w-0">
-                <p className="text-[12.5px] font-semibold text-[#526258]">
+                <p className="text-[12.5px] font-semibold text-[var(--text-muted)]">
                   {sheet.label.replace(/ \(Início\)$/, '')} · {sheet.amount > 0 ? 'Receber do banco' : 'Pagar ao banco'}
                 </p>
                 <h3 className="text-[22px] font-bold leading-tight tracking-[-0.03em]">
                   Qual empresário?
                 </h3>
               </div>
-              <button type="button" onClick={onClose} aria-label="Fechar" className="ml-auto grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#ebece3] text-[#425047]">
+              <button type="button" onClick={onClose} aria-label="Fechar" className="ml-auto grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[var(--bg-pill)] text-[var(--text-muted)]">
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="my-4 flex items-center justify-between rounded-[15px] bg-[#123f32] px-4 py-3.5 text-white">
+            <div className="my-4 flex items-center justify-between rounded-[15px] bg-[var(--accent)] px-4 py-3.5 text-white">
               <div>
                 <p className="text-[11.5px] text-[#c4d9ce]">Valor fixo</p>
                 <strong className="mt-0.5 block text-[14.5px] font-bold">{sheet.subtitle}</strong>
@@ -256,14 +256,14 @@ export const ActionSheet = memo(({
                     onAdjustBalance(player.id, sheet.amount, sheet.label);
                     onClose();
                   }}
-                  className="flex h-16 items-center gap-2.5 rounded-[14px] border border-[#e1e3d8] bg-white px-3 text-left transition-transform active:scale-[0.97] hover:border-[#123f32]"
+                  className="flex h-16 items-center gap-2.5 rounded-[14px] border border-[var(--border)] bg-[var(--bg-surface)] px-3 text-left transition-transform active:scale-[0.97] hover:border-[var(--accent)]"
                 >
                   <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-[10px] text-[13px] font-bold ${getPlayerTone(player.id)}`}>
                     {getInitial(player.nickname)}
                   </span>
                   <div className="min-w-0">
-                    <p className="truncate text-[14px] font-bold leading-tight text-[#17231e]">{player.nickname}</p>
-                    <p className="truncate text-[11.5px] font-medium tabular-nums text-[#627067]">
+                    <p className="truncate text-[14px] font-bold leading-tight text-[var(--text-main)]">{player.nickname}</p>
+                    <p className="truncate text-[11.5px] font-medium tabular-nums text-[var(--text-soft)]">
                       {formatSignedMoney(player.saldo)}
                     </p>
                   </div>
@@ -271,10 +271,10 @@ export const ActionSheet = memo(({
               ))}
             </div>
 
-            <p className="mt-3 text-center text-[12px] text-[#627067]">
+            <p className="mt-3 text-center text-[12px] text-[var(--text-soft)]">
               Toque no empresário para {sheet.amount > 0 ? 'creditar' : 'debitar'} R$ {formatMoney(sheet.amount)}.
             </p>
-            <button type="button" onClick={onClose} className="mt-3 h-11 w-full rounded-[13px] bg-[#ebece3] text-[14px] font-semibold text-[#2d3a33]">
+            <button type="button" onClick={onClose} className="mt-3 h-11 w-full rounded-[13px] bg-[var(--bg-pill)] text-[14px] font-semibold text-[var(--text-main)]">
               Cancelar
             </button>
           </>
@@ -285,23 +285,23 @@ export const ActionSheet = memo(({
             <div className="flex items-center gap-3">
               <div
                 className={`grid h-11 w-11 shrink-0 place-items-center rounded-[13px] ${
-                  sheet.action === 'RECEIVE' ? 'bg-[#dceee3] text-[#147348]' : 'bg-[#f8e7e2] text-[#b64b3d]'
+                  sheet.action === 'RECEIVE' ? 'bg-[var(--pos-bg)] text-[var(--pos)]' : 'bg-[var(--neg-bg)] text-[var(--neg)]'
                 }`}
               >
                 {sheet.action === 'RECEIVE' ? <ArrowDown className="h-5 w-5" /> : <ArrowUp className="h-5 w-5" />}
               </div>
               <div className="min-w-0">
-                <p className="text-[12px] font-semibold text-[#526258]">1. Empresário → 2. Valor</p>
+                <p className="text-[12px] font-semibold text-[var(--text-muted)]">1. Empresário → 2. Valor</p>
                 <h3 className="text-[21px] font-bold leading-tight tracking-[-0.03em]">
                   {sheet.action === 'PAY' ? 'Pagar ao banco' : 'Receber do banco'}
                 </h3>
               </div>
-              <button type="button" onClick={onClose} aria-label="Fechar" className="ml-auto grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#ebece3] text-[#425047]">
+              <button type="button" onClick={onClose} aria-label="Fechar" className="ml-auto grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[var(--bg-pill)] text-[var(--text-muted)]">
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <p className="mb-1.5 mt-3.5 text-[12px] font-semibold text-[#4e5d54]">Qual empresário?</p>
+            <p className="mb-1.5 mt-3.5 text-[12px] font-semibold text-[var(--text-muted)]">Qual empresário?</p>
             <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-4">
               {sortedPlayers.map((player) => {
                 const active = player.id === selectedPlayerId;
@@ -312,8 +312,8 @@ export const ActionSheet = memo(({
                     onClick={() => setSelectedPlayerId(player.id)}
                     className={`flex h-9 items-center justify-center gap-1.5 rounded-[10px] border px-2 text-[12px] font-semibold transition-colors ${
                       active
-                        ? 'border-[#123f32] bg-[#123f32] text-white'
-                        : 'border-[#e0e2d7] bg-white text-[#17231e] hover:border-[#b7beb3]'
+                        ? 'border-[var(--accent)] bg-[var(--accent)] text-white'
+                        : 'border-[var(--border)] bg-[var(--bg-surface)] text-[var(--text-main)] hover:border-[#b7beb3]'
                     }`}
                   >
                     <span className="truncate">{player.nickname}</span>
@@ -322,16 +322,16 @@ export const ActionSheet = memo(({
               })}
             </div>
 
-            <div className="mt-3 flex h-[58px] items-center justify-between rounded-[14px] border border-[#dfe2d6] bg-white px-3.5">
+            <div className="mt-3 flex h-[58px] items-center justify-between rounded-[14px] border border-[var(--border)] bg-[var(--bg-surface)] px-3.5">
               <strong className="text-[26px] font-bold tracking-[-0.03em] tabular-nums">
-                <span className="mr-1 text-[15px] font-medium text-[#59665e]">R$</span>
+                <span className="mr-1 text-[15px] font-medium text-[var(--text-muted)]">R$</span>
                 {amountInput || '0'}
               </strong>
-              <div className="text-right text-[11px] leading-snug text-[#627067]">
+              <div className="text-right text-[11px] leading-snug text-[var(--text-soft)]">
                 {selectedPlayer ? (
                   <>
                     <span>Saldo de {selectedPlayer.nickname} após</span>
-                    <b className="block text-[12.5px] tabular-nums text-[#17231e]">
+                    <b className="block text-[12.5px] tabular-nums text-[var(--text-main)]">
                       {formatSignedMoney(
                         selectedPlayer.saldo + (sheet.action === 'PAY' ? -validAmount : validAmount)
                       )}
@@ -349,7 +349,7 @@ export const ActionSheet = memo(({
               type="button"
               disabled={!canConfirmManual}
               onClick={handleConfirm}
-              className="mt-3 h-12 w-full rounded-[14px] bg-[#123f32] text-[14px] font-bold text-white transition-transform active:scale-[0.98] disabled:opacity-40"
+              className="mt-3 h-12 w-full rounded-[14px] bg-[var(--accent)] text-[14px] font-bold text-white transition-transform active:scale-[0.98] disabled:opacity-40"
             >
               {selectedPlayer && validAmount > 0
                 ? `${sheet.action === 'PAY' ? 'Debitar' : 'Creditar'} R$ ${formatMoney(validAmount)} · ${selectedPlayer.nickname}`
@@ -361,25 +361,25 @@ export const ActionSheet = memo(({
         {sheet.type === 'TRANSFER' && (
           <>
             <div className="flex items-center gap-3">
-              <div className="grid h-11 w-11 shrink-0 place-items-center rounded-[13px] bg-[#dceee3] text-[#147348]">
+              <div className="grid h-11 w-11 shrink-0 place-items-center rounded-[13px] bg-[var(--pos-bg)] text-[var(--pos)]">
                 <ArrowLeftRight className="h-5 w-5" />
               </div>
               <div className="min-w-0">
-                <p className="text-[12px] font-semibold text-[#526258]">1. Origem → 2. Destino → 3. Valor</p>
+                <p className="text-[12px] font-semibold text-[var(--text-muted)]">1. Origem → 2. Destino → 3. Valor</p>
                 <h3 className="text-[21px] font-bold leading-tight tracking-[-0.03em]">Transferir saldo</h3>
               </div>
-              <button type="button" onClick={onClose} aria-label="Fechar" className="ml-auto grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#ebece3] text-[#425047]">
+              <button type="button" onClick={onClose} aria-label="Fechar" className="ml-auto grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[var(--bg-pill)] text-[var(--text-muted)]">
                 <X className="h-4 w-4" />
               </button>
             </div>
 
             {fromPlayer && !pickingOrigin ? (
-              <div className="mt-3.5 flex items-center gap-2.5 rounded-[13px] border border-[#e0e2d7] bg-white px-3 py-2">
+              <div className="mt-3.5 flex items-center gap-2.5 rounded-[13px] border border-[var(--border)] bg-[var(--bg-surface)] px-3 py-2">
                 <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-[9px] text-[12px] font-bold ${getPlayerTone(fromPlayer.id)}`}>
                   {getInitial(fromPlayer.nickname)}
                 </span>
                 <div className="min-w-0">
-                  <span className="block text-[11px] text-[#627067]">Quem paga</span>
+                  <span className="block text-[11px] text-[var(--text-soft)]">Quem paga</span>
                   <b className="block truncate text-[13.5px] font-bold tabular-nums">
                     {fromPlayer.nickname} · {formatSignedMoney(fromPlayer.saldo)}
                   </b>
@@ -387,14 +387,14 @@ export const ActionSheet = memo(({
                 <button
                   type="button"
                   onClick={() => setPickingOrigin(true)}
-                  className="ml-auto text-[12px] font-bold text-[#176348]"
+                  className="ml-auto text-[12px] font-bold text-[var(--pos)]"
                 >
                   Trocar
                 </button>
               </div>
             ) : (
               <>
-                <p className="mb-1.5 mt-3.5 text-[12px] font-semibold text-[#4e5d54]">Quem paga?</p>
+                <p className="mb-1.5 mt-3.5 text-[12px] font-semibold text-[var(--text-muted)]">Quem paga?</p>
                 <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-4">
                   {sortedPlayers.map((player) => {
                     const active = player.id === fromId;
@@ -409,8 +409,8 @@ export const ActionSheet = memo(({
                         }}
                         className={`flex h-9 items-center justify-center rounded-[10px] border px-2 text-[12px] font-semibold ${
                           active
-                            ? 'border-[#123f32] bg-[#123f32] text-white'
-                            : 'border-[#e0e2d7] bg-white text-[#17231e]'
+                            ? 'border-[var(--accent)] bg-[var(--accent)] text-white'
+                            : 'border-[var(--border)] bg-[var(--bg-surface)] text-[var(--text-main)]'
                         }`}
                       >
                         <span className="truncate">{player.nickname}</span>
@@ -421,7 +421,7 @@ export const ActionSheet = memo(({
               </>
             )}
 
-            <p className="mb-1.5 mt-3 text-[12px] font-semibold text-[#4e5d54]">Quem recebe?</p>
+            <p className="mb-1.5 mt-3 text-[12px] font-semibold text-[var(--text-muted)]">Quem recebe?</p>
             <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-4">
               {sortedPlayers
                 .filter((player) => player.id !== fromId)
@@ -434,8 +434,8 @@ export const ActionSheet = memo(({
                       onClick={() => setToId(player.id)}
                       className={`flex h-9 items-center justify-center rounded-[10px] border px-2 text-[12px] font-semibold ${
                         active
-                          ? 'border-[#123f32] bg-[#123f32] text-white'
-                          : 'border-[#e0e2d7] bg-white text-[#17231e]'
+                          ? 'border-[var(--accent)] bg-[var(--accent)] text-white'
+                          : 'border-[var(--border)] bg-[var(--bg-surface)] text-[var(--text-main)]'
                       }`}
                     >
                       <span className="truncate">{player.nickname}</span>
@@ -444,19 +444,19 @@ export const ActionSheet = memo(({
                 })}
             </div>
 
-            <div className="mt-3 flex h-[58px] items-center justify-between rounded-[14px] border border-[#dfe2d6] bg-white px-3.5">
+            <div className="mt-3 flex h-[58px] items-center justify-between rounded-[14px] border border-[var(--border)] bg-[var(--bg-surface)] px-3.5">
               <strong className="text-[26px] font-bold tracking-[-0.03em] tabular-nums">
-                <span className="mr-1 text-[15px] font-medium text-[#59665e]">R$</span>
+                <span className="mr-1 text-[15px] font-medium text-[var(--text-muted)]">R$</span>
                 {amountInput || '0'}
               </strong>
-              <div className="text-right text-[11px] leading-snug text-[#627067]">
+              <div className="text-right text-[11px] leading-snug text-[var(--text-soft)]">
                 {fromPlayer ? (
                   isInsufficientTransfer ? (
-                    <b className="text-[#b64b3d]">Saldo insuficiente</b>
+                    <b className="text-[var(--neg)]">Saldo insuficiente</b>
                   ) : (
                     <>
                       <span>Saldo de {fromPlayer.nickname} após envio</span>
-                      <b className="block text-[12.5px] tabular-nums text-[#17231e]">
+                      <b className="block text-[12.5px] tabular-nums text-[var(--text-main)]">
                         {formatSignedMoney(fromPlayer.saldo - validAmount)}
                       </b>
                     </>
@@ -473,7 +473,7 @@ export const ActionSheet = memo(({
               type="button"
               disabled={!canConfirmTransfer}
               onClick={handleConfirm}
-              className="mt-3 h-12 w-full rounded-[14px] bg-[#123f32] text-[14px] font-bold text-white transition-transform active:scale-[0.98] disabled:opacity-40"
+              className="mt-3 h-12 w-full rounded-[14px] bg-[var(--accent)] text-[14px] font-bold text-white transition-transform active:scale-[0.98] disabled:opacity-40"
             >
               {fromPlayer && toPlayer && validAmount > 0
                 ? `Transferir R$ ${formatMoney(validAmount)} para ${toPlayer.nickname}`
@@ -485,14 +485,14 @@ export const ActionSheet = memo(({
         {sheet.type === 'ASSETS' && (
           <>
             <div className="flex items-center gap-3">
-              <div className="grid h-11 w-11 shrink-0 place-items-center rounded-[13px] bg-[#e2e8f7] text-[#3c5591]">
+              <div className="grid h-11 w-11 shrink-0 place-items-center rounded-[13px] bg-[var(--asset-bg)] text-[var(--asset-fg)]">
                 <Home className="h-5 w-5" />
               </div>
               <div className="min-w-0">
-                <p className="text-[12px] font-semibold text-[#526258]">Casas e propriedades</p>
+                <p className="text-[12px] font-semibold text-[var(--text-muted)]">Casas e propriedades</p>
                 <h3 className="text-[21px] font-bold leading-tight tracking-[-0.03em]">Imóveis</h3>
               </div>
-              <button type="button" onClick={onClose} aria-label="Fechar" className="ml-auto grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#ebece3] text-[#425047]">
+              <button type="button" onClick={onClose} aria-label="Fechar" className="ml-auto grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[var(--bg-pill)] text-[var(--text-muted)]">
                 <X className="h-4 w-4" />
               </button>
             </div>
@@ -512,8 +512,8 @@ export const ActionSheet = memo(({
                   onClick={() => setAssetAction(value)}
                   className={`h-9 rounded-[10px] border text-[12px] font-semibold ${
                     assetAction === value
-                      ? 'border-[#123f32] bg-[#123f32] text-white'
-                      : 'border-[#e0e2d7] bg-white text-[#17231e]'
+                      ? 'border-[var(--accent)] bg-[var(--accent)] text-white'
+                      : 'border-[var(--border)] bg-[var(--bg-surface)] text-[var(--text-main)]'
                   }`}
                 >
                   {label}
@@ -521,7 +521,7 @@ export const ActionSheet = memo(({
               ))}
             </div>
 
-            <p className="mb-1.5 mt-3 text-[12px] font-semibold text-[#4e5d54]">Qual empresário?</p>
+            <p className="mb-1.5 mt-3 text-[12px] font-semibold text-[var(--text-muted)]">Qual empresário?</p>
             <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-4">
               {sortedPlayers.map((player) => {
                 const active = player.id === selectedPlayerId;
@@ -532,8 +532,8 @@ export const ActionSheet = memo(({
                     onClick={() => setSelectedPlayerId(player.id)}
                     className={`flex h-9 items-center justify-center rounded-[10px] border px-2 text-[12px] font-semibold ${
                       active
-                        ? 'border-[#123f32] bg-[#123f32] text-white'
-                        : 'border-[#e0e2d7] bg-white text-[#17231e]'
+                        ? 'border-[var(--accent)] bg-[var(--accent)] text-white'
+                        : 'border-[var(--border)] bg-[var(--bg-surface)] text-[var(--text-main)]'
                     }`}
                   >
                     <span className="truncate">{player.nickname}</span>
@@ -542,14 +542,14 @@ export const ActionSheet = memo(({
               })}
             </div>
 
-            <div className="mt-3 flex items-center justify-between rounded-[12px] border border-[#e0e2d7] bg-white px-3 py-2">
-              <span className="text-[12.5px] font-semibold text-[#4e5d54]">Quantidade</span>
+            <div className="mt-3 flex items-center justify-between rounded-[12px] border border-[var(--border)] bg-[var(--bg-surface)] px-3 py-2">
+              <span className="text-[12.5px] font-semibold text-[var(--text-muted)]">Quantidade</span>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setAssetQty((q) => Math.max(1, q - 1))}
                   aria-label="Diminuir quantidade"
-                  className="grid h-8 w-8 place-items-center rounded-lg bg-[#ebece3] text-[#17231e]"
+                  className="grid h-8 w-8 place-items-center rounded-lg bg-[var(--bg-pill)] text-[var(--text-main)]"
                 >
                   <Minus className="h-4 w-4" />
                 </button>
@@ -558,23 +558,23 @@ export const ActionSheet = memo(({
                   type="button"
                   onClick={() => setAssetQty((q) => Math.min(99, q + 1))}
                   aria-label="Aumentar quantidade"
-                  className="grid h-8 w-8 place-items-center rounded-lg bg-[#ebece3] text-[#17231e]"
+                  className="grid h-8 w-8 place-items-center rounded-lg bg-[var(--bg-pill)] text-[var(--text-main)]"
                 >
                   <Plus className="h-4 w-4" />
                 </button>
               </div>
             </div>
 
-            <div className="mt-2.5 flex h-[56px] items-center justify-between rounded-[14px] border border-[#dfe2d6] bg-white px-3.5">
+            <div className="mt-2.5 flex h-[56px] items-center justify-between rounded-[14px] border border-[var(--border)] bg-[var(--bg-surface)] px-3.5">
               <strong className="text-[25px] font-bold tracking-[-0.03em] tabular-nums">
-                <span className="mr-1 text-[15px] font-medium text-[#59665e]">R$</span>
+                <span className="mr-1 text-[15px] font-medium text-[var(--text-muted)]">R$</span>
                 {amountInput || '0'}
               </strong>
-              <div className="text-right text-[11px] leading-snug text-[#627067]">
+              <div className="text-right text-[11px] leading-snug text-[var(--text-soft)]">
                 {selectedPlayer ? (
                   <>
                     <span>Saldo de {selectedPlayer.nickname} após</span>
-                    <b className="block text-[12.5px] tabular-nums text-[#17231e]">
+                    <b className="block text-[12.5px] tabular-nums text-[var(--text-main)]">
                       {formatSignedMoney(
                         selectedPlayer.saldo + (assetAction.startsWith('BUY_') ? -validAmount : validAmount)
                       )}
@@ -588,7 +588,7 @@ export const ActionSheet = memo(({
 
             {renderKeypadAndIncrements()}
 
-            <p className="mt-2 text-center text-[11px] text-[#6d7870]">
+            <p className="mt-2 text-center text-[11px] text-[var(--text-soft)]">
               Movimenta apenas o saldo; quantidades ficam registradas no histórico.
             </p>
 
@@ -596,7 +596,7 @@ export const ActionSheet = memo(({
               type="button"
               disabled={!canConfirmAsset}
               onClick={handleConfirm}
-              className="mt-2.5 h-12 w-full rounded-[14px] bg-[#123f32] text-[14px] font-bold text-white transition-transform active:scale-[0.98] disabled:opacity-40"
+              className="mt-2.5 h-12 w-full rounded-[14px] bg-[var(--accent)] text-[14px] font-bold text-white transition-transform active:scale-[0.98] disabled:opacity-40"
             >
               {assetAction.startsWith('BUY_') ? 'Confirmar compra' : 'Confirmar venda'}
             </button>
@@ -606,23 +606,23 @@ export const ActionSheet = memo(({
         {sheet.type === 'HISTORY' && (
           <>
             <div className="flex items-center gap-3">
-              <div className="grid h-10 w-10 shrink-0 place-items-center rounded-[12px] bg-[#e9ebdf] text-[#123f32]">
+              <div className="grid h-10 w-10 shrink-0 place-items-center rounded-[12px] bg-[var(--bg-inc)] text-[var(--accent-soft-fg)]">
                 <History className="h-5 w-5" />
               </div>
               <div>
-                <p className="text-[12px] font-semibold text-[#526258]">Registro completo</p>
+                <p className="text-[12px] font-semibold text-[var(--text-muted)]">Registro completo</p>
                 <h3 className="text-[20px] font-bold leading-tight tracking-[-0.02em]">
                   Movimentações ({logs.length})
                 </h3>
               </div>
-              <button type="button" onClick={onClose} aria-label="Fechar" className="ml-auto grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#ebece3] text-[#425047]">
+              <button type="button" onClick={onClose} aria-label="Fechar" className="ml-auto grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[var(--bg-pill)] text-[var(--text-muted)]">
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="mt-4 max-h-[58dvh] overflow-y-auto rounded-[15px] border border-[#e3e4d9] bg-white px-3">
+            <div className="mt-4 max-h-[58dvh] overflow-y-auto rounded-[15px] border border-[var(--border)] bg-[var(--bg-surface)] px-3">
               {parsedHistory.length === 0 ? (
-                <p className="py-8 text-center text-[13px] text-[#6d7870]">
+                <p className="py-8 text-center text-[13px] text-[var(--text-soft)]">
                   Nenhuma movimentação registrada nesta partida.
                 </p>
               ) : (
@@ -630,16 +630,16 @@ export const ActionSheet = memo(({
                   <div
                     key={tx.id}
                     className={`flex min-h-[44px] items-center gap-2.5 py-2 text-[12.5px] ${
-                      index < parsedHistory.length - 1 ? 'border-b border-[#efefe8]' : ''
+                      index < parsedHistory.length - 1 ? 'border-b border-[var(--border-soft)]' : ''
                     }`}
                   >
                     <span
                       className={`grid h-6 w-6 shrink-0 place-items-center rounded-[7px] ${
                         tx.kind === 'in'
-                          ? 'bg-[#e3f2e8] text-[#147348]'
+                          ? 'bg-[var(--pos-bg)] text-[var(--pos)]'
                           : tx.kind === 'out'
-                            ? 'bg-[#f8e7e2] text-[#b64b3d]'
-                            : 'bg-[#eeeade] text-[#526258]'
+                            ? 'bg-[var(--neg-bg)] text-[var(--neg)]'
+                            : 'bg-[var(--transfer-bg)] text-[var(--text-muted)]'
                       }`}
                     >
                       {tx.kind === 'in' ? (
@@ -650,12 +650,12 @@ export const ActionSheet = memo(({
                         <ArrowLeftRight className="h-3.5 w-3.5" />
                       )}
                     </span>
-                    <span className="min-w-0 flex-1 font-medium text-[#17231e]">{tx.summary}</span>
-                    <span className="shrink-0 text-[11px] tabular-nums text-[#6f786f]">{tx.timeText}</span>
+                    <span className="min-w-0 flex-1 font-medium text-[var(--text-main)]">{tx.summary}</span>
+                    <span className="shrink-0 text-[11px] tabular-nums text-[var(--text-soft)]">{tx.timeText}</span>
                     {tx.valueText && (
                       <span
                         className={`shrink-0 font-bold tabular-nums ${
-                          tx.kind === 'in' ? 'text-[#147348]' : tx.kind === 'out' ? 'text-[#b64b3d]' : 'text-[#17231e]'
+                          tx.kind === 'in' ? 'text-[var(--pos)]' : tx.kind === 'out' ? 'text-[var(--neg)]' : 'text-[var(--text-main)]'
                         }`}
                       >
                         {tx.valueText}
@@ -666,7 +666,7 @@ export const ActionSheet = memo(({
               )}
             </div>
 
-            <button type="button" onClick={onClose} className="mt-4 h-11 w-full rounded-[13px] bg-[#ebece3] text-[14px] font-semibold text-[#2d3a33]">
+            <button type="button" onClick={onClose} className="mt-4 h-11 w-full rounded-[13px] bg-[var(--bg-pill)] text-[14px] font-semibold text-[var(--text-main)]">
               Fechar
             </button>
           </>
@@ -675,14 +675,14 @@ export const ActionSheet = memo(({
         {sheet.type === 'ADD_PLAYER' && (
           <>
             <div className="flex items-center gap-3">
-              <div className="grid h-10 w-10 shrink-0 place-items-center rounded-[12px] bg-[#dceee3] text-[#147348]">
+              <div className="grid h-10 w-10 shrink-0 place-items-center rounded-[12px] bg-[var(--pos-bg)] text-[var(--pos)]">
                 <UserPlus className="h-5 w-5" />
               </div>
               <div>
-                <p className="text-[12px] font-semibold text-[#526258]">Saldo inicial de R$ 25.000</p>
+                <p className="text-[12px] font-semibold text-[var(--text-muted)]">Saldo inicial de R$ 25.000</p>
                 <h3 className="text-[20px] font-bold leading-tight tracking-[-0.02em]">Adicionar empresário</h3>
               </div>
-              <button type="button" onClick={onClose} aria-label="Fechar" className="ml-auto grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#ebece3] text-[#425047]">
+              <button type="button" onClick={onClose} aria-label="Fechar" className="ml-auto grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[var(--bg-pill)] text-[var(--text-muted)]">
                 <X className="h-4 w-4" />
               </button>
             </div>
@@ -702,27 +702,27 @@ export const ActionSheet = memo(({
                       setAddingProfileId(null);
                     }
                   }}
-                  className="flex w-full items-center justify-between rounded-[14px] border border-[#e1e3d8] bg-white px-3.5 py-3 text-left transition-transform active:scale-[0.98] hover:border-[#123f32] disabled:opacity-45"
+                  className="flex w-full items-center justify-between rounded-[14px] border border-[var(--border)] bg-[var(--bg-surface)] px-3.5 py-3 text-left transition-transform active:scale-[0.98] hover:border-[var(--accent)] disabled:opacity-45"
                 >
                   <span className="flex items-center gap-2.5">
                     <span className={`grid h-8 w-8 place-items-center rounded-[10px] text-[13px] font-bold ${getPlayerTone(profile.id)}`}>
                       {getInitial(profile.nickname)}
                     </span>
-                    <span className="text-[14px] font-bold text-[#17231e]">{profile.nickname}</span>
+                    <span className="text-[14px] font-bold text-[var(--text-main)]">{profile.nickname}</span>
                   </span>
-                  <span className="text-[12px] font-bold tabular-nums text-[#147348]">
+                  <span className="text-[12px] font-bold tabular-nums text-[var(--pos)]">
                     {addingProfileId === profile.id ? 'Entrando...' : '+ R$ 25.000'}
                   </span>
                 </button>
               ))}
               {availableProfiles.length === 0 && (
-                <p className="rounded-[14px] border border-dashed border-[#cfd2c5] bg-white p-5 text-center text-[13px] text-[#536057]">
+                <p className="rounded-[14px] border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] p-5 text-center text-[13px] text-[var(--text-muted)]">
                   Todos os empresários salvos já estão nesta partida.
                 </p>
               )}
             </div>
 
-            <button type="button" onClick={onClose} className="mt-4 h-11 w-full rounded-[13px] bg-[#ebece3] text-[14px] font-semibold text-[#2d3a33]">
+            <button type="button" onClick={onClose} className="mt-4 h-11 w-full rounded-[13px] bg-[var(--bg-pill)] text-[14px] font-semibold text-[var(--text-main)]">
               Fechar
             </button>
           </>

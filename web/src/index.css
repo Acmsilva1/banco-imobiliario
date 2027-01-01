@@ -2,6 +2,93 @@
 @tailwind components;
 @tailwind utilities;
 
+:root,
+[data-theme="light"] {
+  --bg-app: #f4f3ed;
+  --bg-surface: #ffffff;
+  --bg-sheet: #faf9f4;
+  --bg-subtle: #f0f1e9;
+  --bg-subtle-hover: #e7e8dd;
+  --bg-pill: #e7e8de;
+  --bg-pill-hover: #dcddd1;
+  --bg-badge: #e5e6dc;
+  --bg-inc: #e9ebdf;
+  --bg-inc-fg: #214b3b;
+  --border: #e3e4d9;
+  --border-soft: #eeeee6;
+  --border-strong: #d6d8cc;
+  --text-main: #17231e;
+  --text-muted: #59665e;
+  --text-soft: #627067;
+  --accent: #123f32;
+  --accent-hover: #19503f;
+  --accent-fg: #ffffff;
+  --accent-icon-bg: #2b5949;
+  --accent-logo-fg: #e7f5b8;
+  --accent-soft-bg: #dceee3;
+  --accent-soft-fg: #123f32;
+  --pos: #147348;
+  --pos-bg: #e3f2e8;
+  --neg: #b64b3d;
+  --neg-bg: #f8e7e2;
+  --transfer-bg: #eeeade;
+  --transfer-fg: #526258;
+  --asset-fg: #3e5790;
+  --asset-bg: #e2e8f7;
+  --toast-bg: #ffffff;
+  --toast-border: #cfe4d6;
+  --toast-fg: #174c37;
+  --toast-err-bg: #fef2f2;
+  --toast-err-border: #fecaca;
+  --toast-err-fg: #991b1b;
+  --overlay: rgba(12, 25, 20, 0.55);
+  --dock-shadow: 0 -6px 22px rgba(23, 35, 30, 0.06);
+  --handle: #d4d6cc;
+}
+
+[data-theme="dark"] {
+  --bg-app: #0b1210;
+  --bg-surface: #131e1b;
+  --bg-sheet: #111b18;
+  --bg-subtle: #192723;
+  --bg-subtle-hover: #21342e;
+  --bg-pill: #1c2b26;
+  --bg-pill-hover: #243731;
+  --bg-badge: #1f302b;
+  --bg-inc: #1b2e28;
+  --bg-inc-fg: #9de5c7;
+  --border: #243630;
+  --border-soft: #1d2c27;
+  --border-strong: #2e443d;
+  --text-main: #edf5f1;
+  --text-muted: #9fb3aa;
+  --text-soft: #8ca197;
+  --accent: #1f6f54;
+  --accent-hover: #268565;
+  --accent-fg: #ffffff;
+  --accent-icon-bg: #2b8a6a;
+  --accent-logo-fg: #d9f99d;
+  --accent-soft-bg: #16382c;
+  --accent-soft-fg: #8ae0be;
+  --pos: #4ade80;
+  --pos-bg: #123325;
+  --neg: #fb7185;
+  --neg-bg: #381820;
+  --transfer-bg: #1e2d29;
+  --transfer-fg: #b8cbc2;
+  --asset-fg: #93c5fd;
+  --asset-bg: #182940;
+  --toast-bg: #14231e;
+  --toast-border: #234739;
+  --toast-fg: #a7f3d0;
+  --toast-err-bg: #33151a;
+  --toast-err-border: #6e2631;
+  --toast-err-fg: #fecdd3;
+  --overlay: rgba(0, 0, 0, 0.72);
+  --dock-shadow: 0 -8px 28px rgba(0, 0, 0, 0.45);
+  --handle: #334a42;
+}
+
 @layer base {
   body {
     @apply bg-slate-950 text-slate-100 font-sans selection:bg-emerald-500/20;

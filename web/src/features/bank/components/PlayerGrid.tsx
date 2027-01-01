@@ -17,16 +17,16 @@ export const PlayerGrid = memo(({ players, onOpenAddPlayer }: PlayerGridProps) =
   return (
     <section aria-label="Empresários da partida">
       <div className="mb-2 flex items-center justify-between">
-        <h2 className="flex items-center gap-2 text-[14.5px] font-bold tracking-[-0.01em] text-[#17231e]">
+        <h2 className="flex items-center gap-2 text-[14.5px] font-bold tracking-[-0.01em] text-[var(--text-main)]">
           <span>Empresários</span>
-          <span className="rounded-full bg-[#e5e6dc] px-2 py-0.5 text-[11px] font-semibold text-[#536057]">
+          <span className="rounded-full bg-[var(--bg-badge)] px-2 py-0.5 text-[11px] font-semibold text-[var(--text-muted)]">
             {players.length}
           </span>
         </h2>
         <button
           type="button"
           onClick={onOpenAddPlayer}
-          className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[12.5px] font-semibold text-[#176348] transition-colors active:scale-[0.98] hover:bg-[#e5efe8]"
+          className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[12.5px] font-semibold text-[var(--pos)] transition-colors active:scale-[0.98] hover:bg-[var(--pos-bg)]"
         >
           <Plus className="h-3.5 w-3.5" strokeWidth={2.4} aria-hidden="true" />
           <span>Adicionar</span>
@@ -34,25 +34,25 @@ export const PlayerGrid = memo(({ players, onOpenAddPlayer }: PlayerGridProps) =
       </div>
 
       {sortedPlayers.length === 0 ? (
-        <div className="rounded-[15px] border border-dashed border-[#cfd2c5] bg-white px-4 py-6 text-center">
-          <p className="text-[13px] font-medium text-[#536057]">
+        <div className="rounded-[15px] border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-6 text-center">
+          <p className="text-[13px] font-medium text-[var(--text-muted)]">
             Adicione empresários salvos para começar. Cada um entra com R$ 25.000.
           </p>
           <button
             type="button"
             onClick={onOpenAddPlayer}
-            className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-[#123f32] px-4 py-2 text-[12.5px] font-semibold text-white active:scale-[0.98]"
+            className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent)] px-4 py-2 text-[12.5px] font-semibold text-[var(--accent-fg)] active:scale-[0.98]"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
             Adicionar empresário
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-2 overflow-hidden rounded-[15px] border border-[#e3e4d9] bg-white md:grid-cols-3 lg:grid-cols-4">
+        <div className="grid grid-cols-2 overflow-hidden rounded-[15px] border border-[var(--border)] bg-[var(--bg-surface)] md:grid-cols-3 lg:grid-cols-4">
           {sortedPlayers.map((player) => (
             <div
               key={player.id}
-              className="flex min-w-0 items-center gap-2.5 border-b border-r border-[#eeeee6] px-3 py-2.5"
+              className="flex min-w-0 items-center gap-2.5 border-b border-r border-[var(--border-soft)] px-3 py-2.5"
             >
               <span
                 className={`grid h-8 w-8 shrink-0 place-items-center rounded-[10px] text-[12px] font-bold ${getPlayerTone(player.id)}`}
@@ -61,12 +61,12 @@ export const PlayerGrid = memo(({ players, onOpenAddPlayer }: PlayerGridProps) =
                 {getInitial(player.nickname)}
               </span>
               <div className="min-w-0">
-                <p className="truncate text-[12px] font-medium leading-tight text-[#536057]">
+                <p className="truncate text-[12px] font-medium leading-tight text-[var(--text-muted)]">
                   {player.nickname}
                 </p>
                 <p
                   className={`truncate text-[14.5px] font-bold leading-snug tracking-[-0.02em] tabular-nums ${
-                    player.saldo < 0 ? 'text-[#b64b3d]' : 'text-[#17231e]'
+                    player.saldo < 0 ? 'text-[var(--neg)]' : 'text-[var(--text-main)]'
                   }`}
                 >
                   {formatSignedMoney(player.saldo)}
